@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tomatenfeld · Pomodoro mit Freunden</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🍅 Tomatenfeld</h1>
+    <div id="userbox" class="hidden">
+      <span id="me"></span>
+      <button id="logout" class="link">Abmelden</button>
+    </div>
+  </header>
+
+  <!-- Login / Registrierung -->
+  <main id="auth-view" class="hidden">
+    <div class="card auth">
+      <div class="tabs">
+        <button id="tab-login" class="tab active">Anmelden</button>
+        <button id="tab-register" class="tab">Registrieren</button>
+      </div>
+      <form id="auth-form">
+        <label id="username-row" class="hidden">Name (wird im Scoreboard angezeigt)
+          <input id="username" type="text" minlength="2" maxlength="20" autocomplete="nickname" />
+        </label>
+        <label>E-Mail
+          <input id="email" type="email" required autocomplete="email" />
+        </label>
+        <label>Passwort
+          <input id="password" type="password" required minlength="6" autocomplete="current-password" />
+        </label>
+        <button id="auth-submit" type="submit" class="primary">Anmelden</button>
+        <p id="auth-msg" class="msg"></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- Haupt-Ansicht -->
+  <main id="app-view" class="hidden">
+    <section class="card timer-card">
+      <div id="mode-picker" class="modes">
+        <label class="mode">
+          <input type="radio" name="mode" value="25" checked />
+          <span><b>25 / 5</b><small>½ Tomate</small></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="50" />
+          <span><b>50 / 10</b><small>1 Tomate</small></span>
+        </label>
+      </div>
+
+      <div class="clock">
+        <svg viewBox="0 0 200 200">
+          <circle class="track" cx="100" cy="100" r="88" />
+          <circle id="ring" class="ring" cx="100" cy="100" r="88" />
+        </svg>
+        <div class="clock-text">
+          <div id="phase">Bereit</div>
+          <div id="time">25:00</div>
+        </div>
+      </div>
+
+      <button id="start" class="primary big">Pomodoro starten</button>
+      <button id="abort" class="link hidden">Session abbrechen (keine Tomate)</button>
+      <p id="app-msg" class="msg"></p>
+    </section>
+
+    <aside class="card scoreboard">
+      <h2>Scoreboard</h2>
+      <ol id="board"></ol>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
