@@ -98,3 +98,37 @@ button.link {
   background: #fff4d6; color: #6b5200; font-size: .9rem;
 }
 .hint button.link { margin: 0; color: #6b5200; font-weight: 600; }
+
+/* ---------- Podest ---------- */
+.podium {
+  display: flex; align-items: flex-end; justify-content: center; gap: 6px;
+  margin: 8px 0 16px; padding-top: 6px;
+}
+.step { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.step .who { text-align: center; margin-bottom: 6px; width: 100%; }
+.step .medal { font-size: 1.3rem; height: 1.6rem; animation: bob 2s ease-in-out infinite; }
+.step .pname {
+  font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.step .pscore { font-size: .8rem; color: var(--muted); }
+.step .block {
+  width: 100%; border-radius: 10px 10px 4px 4px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; padding-top: 8px; font-size: 1.6rem;
+  position: relative; overflow: hidden; box-shadow: inset 0 -6px 0 rgba(0,0,0,.12);
+}
+.step .block::after { /* Glanz-Effekt */
+  content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: shine 3.5s ease-in-out infinite;
+}
+.step .prank { font-size: 1.4rem; font-weight: 800; color: rgba(255,255,255,.95); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.step.gold .block   { height: 110px; background: linear-gradient(160deg, #ffe58a, #f5b700 55%, #c98f00); }
+.step.silver .block { height: 82px;  background: linear-gradient(160deg, #f4f6f8, #c3c9d0 55%, #8f98a3); }
+.step.bronze .block { height: 62px;  background: linear-gradient(160deg, #f6c79b, #cd7f32 55%, #94561e); }
+.step.silver .block::after { animation-delay: .6s; }
+.step.bronze .block::after { animation-delay: 1.2s; }
+.step.gold .pname { color: #a87900; font-size: 1rem; }
+.step.me .pname { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.step.empty { opacity: .35; }
+@keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }

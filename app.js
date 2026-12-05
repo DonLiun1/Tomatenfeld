@@ -175,9 +175,42 @@ async function loadBoard() {
   if (error) return;
   const board = $('board');
   board.innerHTML = '';
+  // Podest für die Top 3 (Reihenfolge links→rechts: 2., 1., 3.)
+  const podium = $('podium');
+  podium.innerHTML = '';
+  const medals = ['🥇', '🥈', '🥉'];
+  const places = ['gold', 'silver', 'bronze'];
+  [1, 0, 2].forEach((i) => {
+    const p = data[i];
+    const col = document.createElement('div');
+    col.className = `step ${places[i]}` + (p ? '' : ' empty') + (p && p.id === user?.id ? ' me' : '');
+    const who = document.createElement('div');
+    who.className = 'who';
+    const medal = document.createElement('div');
+    medal.className = 'medal';
+    medal.textContent = i === 0 && p ? '👑' : '';
+    const name = document.createElement('div');
+    name.className = 'pname';
+    name.textContent = p ? p.username : '–';
+    const score = document.createElement('div');
+    score.className = 'pscore';
+    score.textContent = p ? fmtTomatoes(p.tomatoes) : '';
+    who.append(medal, name, score);
+    const block = document.createElement('div');
+    block.className = 'block';
+    block.textContent = medals[i];
+    const rank = document.createElement('div');
+    rank.className = 'prank';
+    rank.textContent = String(i + 1);
+    block.append(rank);
+    col.append(who, block);
+    podium.append(col);
+  });
   data.forEach((p, i) => {
+    if (p.id === user?.id) $('me').textContent = `${p.username} · ${fmtTomatoes(p.tomatoes)}`;
+    if (i < 3) return; // die ersten drei stehen auf dem Podest
     const li = document.createElement('li');
-    if (p.id === user?.id) { li.classList.add('me'); $('me').textContent = `${p.username} · ${fmtTomatoes(p.tomatoes)}`; }
+    if (p.id === user?.id) li.classList.add('me');
     const name = document.createElement('span');
     const rank = document.createElement('span');
     rank.className = 'rank';
