@@ -188,7 +188,7 @@ async function loadBoard() {
     who.className = 'who';
     const medal = document.createElement('div');
     medal.className = 'medal';
-    medal.textContent = i === 0 && p ? '👑' : '';
+    medal.textContent = p ? (i === 0 ? '👑' : medals[i]) : '';
     const name = document.createElement('div');
     name.className = 'pname';
     name.textContent = p ? p.username : '–';
@@ -198,7 +198,6 @@ async function loadBoard() {
     who.append(medal, name, score);
     const block = document.createElement('div');
     block.className = 'block';
-    block.textContent = medals[i];
     const rank = document.createElement('div');
     rank.className = 'prank';
     rank.textContent = String(i + 1);

@@ -113,7 +113,7 @@ button.link {
 .step .pscore { font-size: .8rem; color: var(--muted); }
 .step .block {
   width: 100%; border-radius: 10px 10px 4px 4px; display: flex; flex-direction: column;
-  align-items: center; justify-content: flex-start; padding-top: 8px; font-size: 1.6rem;
+  align-items: center; justify-content: center; padding-bottom: 6px;
   position: relative; overflow: hidden; box-shadow: inset 0 -6px 0 rgba(0,0,0,.12);
 }
 .step .block::after { /* Glanz-Effekt */
@@ -121,7 +121,7 @@ button.link {
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
   animation: shine 3.5s ease-in-out infinite;
 }
-.step .prank { font-size: 1.4rem; font-weight: 800; color: rgba(255,255,255,.95); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.step .prank { font-size: 2rem; line-height: 1; font-weight: 800; color: rgba(255,255,255,.95); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
 .step.gold .block   { height: 110px; background: linear-gradient(160deg, #ffe58a, #f5b700 55%, #c98f00); }
 .step.silver .block { height: 82px;  background: linear-gradient(160deg, #f4f6f8, #c3c9d0 55%, #8f98a3); }
 .step.bronze .block { height: 62px;  background: linear-gradient(160deg, #f6c79b, #cd7f32 55%, #94561e); }
