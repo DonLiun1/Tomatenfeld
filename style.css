@@ -132,3 +132,9 @@ button.link {
 .step.empty { opacity: .35; }
 @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* ---------- Warum Pomodoro ---------- */
+.why { grid-column: 1 / -1; line-height: 1.55; }
+.why p { margin: 0 0 10px; }
+.why .source { font-size: .85rem; color: var(--muted); margin: 0; }
+.why a { color: var(--red-dark); }
