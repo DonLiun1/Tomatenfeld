@@ -93,3 +93,8 @@ button.link {
 .scoreboard li.me { outline: 2px solid var(--red); }
 .scoreboard .rank { color: var(--muted); width: 28px; display: inline-block; }
 .scoreboard .score { font-weight: 600; white-space: nowrap; }
+.hint {
+  margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+  background: #fff4d6; color: #6b5200; font-size: .9rem;
+}
+.hint button.link { margin: 0; color: #6b5200; font-weight: 600; }

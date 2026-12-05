@@ -32,19 +32,74 @@ function msg(id, text, ok = false) {
   $(id).textContent = text || '';
   $(id).classList.toggle('ok', ok);
 }
-function beep() {
+// Ton: der AudioContext wird beim Klick auf "Starten" freigeschaltet,
+// sonst blockiert der Browser später den Ton.
+let audioCtx = null;
+function unlockAudio() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.35, 0.7].forEach((t) => {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.25, ctx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
-      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
-    });
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch { /* kein Ton möglich */ }
+}
+function playAlarm(rounds = 4) {
+  try {
+    unlockAudio();
+    const ctx = audioCtx;
+    for (let r = 0; r < rounds; r++) {
+      [0, 0.3, 0.6].forEach((t) => {
+        const at = ctx.currentTime + r * 1.5 + t;
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.3, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+        o.start(at); o.stop(at + 0.25);
+      });
+    }
+  } catch { /* kein Ton möglich */ }
+}
+function notify(title, body) {
   if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification('🍅 Fertig!', { body: 'Zeit für eine Pause.' });
+    try {
+      const n = new Notification(title, { body, requireInteraction: true, tag: 'tomatenfeld' });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch { /* egal */ }
+  }
+  // Tab-Titel blinken lassen, bis man zurückkommt
+  let on = false;
+  clearInterval(blinker);
+  blinker = setInterval(() => {
+    if (!document.hidden) { clearInterval(blinker); render(); return; }
+    on = !on; document.title = on ? title : '⏰ ' + body;
+  }, 1000);
+}
+let blinker = null;
+function updateNotifyHint() {
+  const hint = $('notify-hint');
+  if (!hint) return;
+  const ok = !('Notification' in window) || Notification.permission === 'granted';
+  hint.classList.toggle('hidden', ok);
+  $('notify-btn').classList.toggle('hidden', !('Notification' in window) || Notification.permission === 'denied');
+  $('notify-denied').classList.toggle('hidden', !('Notification' in window) || Notification.permission !== 'denied');
+}
+// Wecker genau auf das Ende stellen (zusätzlich zum Sekunden-Takt)
+let alarmTimer = null;
+function scheduleAlarm() {
+  clearTimeout(alarmTimer);
+  if (!state) return;
+  const run = state.running;
+  if (run) {
+    const end = new Date(run.started_at).getTime() + run.focus_minutes * 60000;
+    alarmTimer = setTimeout(render, Math.max(0, end - now()) + 200);
+  } else if (state.break_until) {
+    const end = new Date(state.break_until).getTime();
+    const wait = end - now();
+    if (wait > 0) {
+      alarmTimer = setTimeout(() => {
+        playAlarm(2);
+        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.');
+        render();
+      }, wait + 200);
+    }
   }
 }
 function selectedMode() {
@@ -144,6 +199,7 @@ function applyState(s) {
     const v = s.running.focus_minutes === 50 ? '50' : '25';
     document.querySelector(`input[name=mode][value="${v}"]`).checked = true;
   }
+  scheduleAlarm();
   render();
 }
 
@@ -188,7 +244,7 @@ function render() {
   $('time').textContent = fmt(remaining);
   ring.classList.toggle('break', isBreak);
   ring.style.strokeDashoffset = String(RING * (1 - Math.max(0, remaining) / total));
-  document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Tomatenfeld` : 'Tomatenfeld · Pomodoro mit Freunden';
+  if (!(document.hidden && blinker)) document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Tomatenfeld` : 'Tomatenfeld · Pomodoro mit Freunden';
 
   const busy = !!run || isBreak;
   $('start').disabled = busy;
@@ -202,7 +258,8 @@ async function finish() {
   completing = true;
   try {
     const res = await rpc('complete_session');
-    beep();
+    playAlarm(4);
+    notify('🍅 Fertig!', `Du hast ${fmtTomatoes(res.awarded)} verdient. Zeit für eine Pause.`);
     msg('app-msg', `Super! Du hast ${fmtTomatoes(res.awarded)} verdient. Jetzt Pause.`, true);
     applyState(res.state);
     loadBoard();
@@ -218,7 +275,10 @@ async function finish() {
 
 $('start').onclick = async () => {
   msg('app-msg', '');
-  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  unlockAudio();
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().then(updateNotifyHint);
+  }
   $('start').disabled = true;
   try { applyState(await rpc('start_session', { p_mode: selectedMode() })); }
   catch (e) { msg('app-msg', errText(e)); $('start').disabled = false; }
@@ -238,6 +298,16 @@ setInterval(() => { if (user) loadBoard(); }, 30000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && user) refreshAll();
 });
+
+// Benachrichtigungen einschalten / Ton testen
+$('notify-btn').onclick = async () => {
+  unlockAudio();
+  if ('Notification' in window) await Notification.requestPermission();
+  updateNotifyHint();
+  if (Notification.permission === 'granted') notify('🍅 Test', 'So sieht die Benachrichtigung aus.');
+};
+$('test-sound').onclick = () => playAlarm(1);
+updateNotifyHint();
 
 // Start
 const { data: { session } } = await sb.auth.getSession();
