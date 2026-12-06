@@ -150,3 +150,6 @@ button.link {
 
 /* Lücke zwischen Top 10 und eigenem Rang */
 .scoreboard li.gap { justify-content: center; background: none !important; color: var(--muted); padding: 2px; letter-spacing: 3px; }
+
+/* Wie viele lernen / Pause */
+.activity { margin: -6px 0 12px; font-size: .85rem; color: var(--muted); }

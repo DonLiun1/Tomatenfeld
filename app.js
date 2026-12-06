@@ -177,6 +177,15 @@ async function loadBoard() {
   const status = {};
   const fr = await sb.rpc('active_focusers');
   (fr.data || []).forEach((f) => { status[f.username] = f; });
+  // kleine Anzeige: wie viele lernen / machen Pause
+  const act = fr.data || [];
+  const nFocus = act.filter((f) => f.phase !== 'pause').length;
+  const nPause = act.length - nFocus;
+  const parts = [];
+  if (nFocus) parts.push(`🍅 ${nFocus} ${nFocus === 1 ? 'lernt' : 'lernen'} gerade`);
+  if (nPause) parts.push(`☕ ${nPause} in der Pause`);
+  $('activity').textContent = parts.join(' · ');
+  $('activity').classList.toggle('hidden', parts.length === 0);
   const badge = (username) => {
     const f = status[username];
     if (!f) return null;
