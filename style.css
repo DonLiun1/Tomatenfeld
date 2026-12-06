@@ -147,3 +147,6 @@ button.link {
 }
 .status.pause { background: #e9f5ea; color: #2f6b37; }
 .podium .status { margin: 3px 0 0; }
+
+/* Lücke zwischen Top 10 und eigenem Rang */
+.scoreboard li.gap { justify-content: center; background: none !important; color: var(--muted); padding: 2px; letter-spacing: 3px; }

@@ -222,9 +222,18 @@ async function loadBoard() {
     col.append(who, block);
     podium.append(col);
   });
+  const TOP = 10; // nur die Top 10 anzeigen, eigener Rang darunter
+  const meIdx = data.findIndex((p) => p.id === user?.id);
   data.forEach((p, i) => {
     if (p.id === user?.id) $('me').textContent = `${p.username} · ${fmtTomatoes(p.tomatoes)}`;
     if (i < 3) return; // die ersten drei stehen auf dem Podest
+    if (i >= TOP && i !== meIdx) return;
+    if (i >= TOP && i === meIdx) {
+      const gap = document.createElement('li');
+      gap.className = 'gap';
+      gap.textContent = '···';
+      board.append(gap);
+    }
     const li = document.createElement('li');
     if (p.id === user?.id) li.classList.add('me');
     const name = document.createElement('span');
