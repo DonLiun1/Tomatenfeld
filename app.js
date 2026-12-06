@@ -57,10 +57,10 @@ function playAlarm(rounds = 4) {
     }
   } catch { /* kein Ton möglich */ }
 }
-function notify(title, body) {
+function notify(title, body, quiet = false) {
   if ('Notification' in window && Notification.permission === 'granted') {
     try {
-      const n = new Notification(title, { body, requireInteraction: true, tag: 'tomatenfeld' });
+      const n = new Notification(title, { body, requireInteraction: !quiet, silent: quiet, tag: 'tomatenfeld' });
       n.onclick = () => { window.focus(); n.close(); };
     } catch { /* egal */ }
   }
@@ -95,8 +95,8 @@ function scheduleAlarm() {
     const wait = end - now();
     if (wait > 0) {
       alarmTimer = setTimeout(() => {
-        playAlarm(2);
-        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.');
+        // kein Ton am Pausenende, nur leise Mitteilung
+        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.', true);
         render();
       }, wait + 200);
     }
