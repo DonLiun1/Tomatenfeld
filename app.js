@@ -173,6 +173,21 @@ async function loadBoard() {
     .order('tomatoes', { ascending: false })
     .order('username');
   if (error) return;
+  // Wer gerade lernt oder Pause macht
+  const status = {};
+  const fr = await sb.rpc('active_focusers');
+  (fr.data || []).forEach((f) => { status[f.username] = f; });
+  const badge = (username) => {
+    const f = status[username];
+    if (!f) return null;
+    const pause = f.phase === 'pause';
+    const mins = Math.max(1, Math.ceil((new Date(f.ends_at).getTime() - now()) / 60000));
+    const b = document.createElement('span');
+    b.className = 'status' + (pause ? ' pause' : '');
+    b.textContent = `${pause ? '☕' : '🍅'} ${mins} Min`;
+    b.title = pause ? `Pause, noch ${mins} Min` : `Lernt gerade, noch ${mins} Min`;
+    return b;
+  };
   const board = $('board');
   board.innerHTML = '';
   // Podest für die Top 3 (Reihenfolge links→rechts: 2., 1., 3.)
@@ -192,10 +207,12 @@ async function loadBoard() {
     const name = document.createElement('div');
     name.className = 'pname';
     name.textContent = p ? p.username : '–';
+    const pb = p && badge(p.username);
     const score = document.createElement('div');
     score.className = 'pscore';
     score.textContent = p ? fmtTomatoes(p.tomatoes) : '';
     who.append(medal, name, score);
+    if (pb) who.append(pb);
     const block = document.createElement('div');
     block.className = 'block';
     const rank = document.createElement('div');
@@ -215,33 +232,14 @@ async function loadBoard() {
     rank.className = 'rank';
     rank.textContent = `${i + 1}.`;
     name.append(rank, document.createTextNode(p.username));
+    const lb = badge(p.username);
+    if (lb) name.append(lb);
     const score = document.createElement('span');
     score.className = 'score';
     score.textContent = fmtTomatoes(p.tomatoes);
     li.append(name, score);
     board.append(li);
   });
-}
-
-// ---------- Gerade am Lernen ----------
-async function loadFocusers() {
-  const { data, error } = await sb.rpc('active_focusers');
-  const box = $('live');
-  if (error || !data || data.length === 0) { box.classList.add('hidden'); return; }
-  const list = $('live-list');
-  list.innerHTML = '';
-  data.forEach((f) => {
-    const chip = document.createElement('span');
-    const pause = f.phase === 'pause';
-    chip.className = 'chip' + (pause ? ' pause' : '');
-    const mins = Math.max(1, Math.ceil((new Date(f.ends_at).getTime() - now()) / 60000));
-    const name = document.createElement('b');
-    name.textContent = f.username;
-    chip.append(name, document.createTextNode(pause ? ` · ☕ Pause · noch ${mins} Min` : ` · 🍅 noch ${mins} Min`));
-    list.append(chip);
-  });
-  $('live-title').textContent = 'Gerade dabei:';
-  box.classList.remove('hidden');
 }
 
 // ---------- Timer ----------
@@ -265,7 +263,6 @@ async function rpc(name, args) {
 async function refreshAll() {
   try { applyState(await rpc('get_state')); } catch (e) { msg('app-msg', errText(e)); }
   loadBoard();
-  loadFocusers();
   clearInterval(ticker);
   ticker = setInterval(render, 500);
 }
@@ -317,7 +314,6 @@ async function finish() {
     msg('app-msg', `Super! Du hast ${fmtTomatoes(res.awarded)} verdient. Jetzt Pause.`, true);
     applyState(res.state);
     loadBoard();
-    loadFocusers();
   } catch (e) {
     // z.B. Uhr minimal ungenau: kurz warten und neu versuchen
     setTimeout(async () => {
@@ -335,20 +331,20 @@ $('start').onclick = async () => {
     Notification.requestPermission().then(updateNotifyHint);
   }
   $('start').disabled = true;
-  try { applyState(await rpc('start_session', { p_mode: selectedMode() })); loadFocusers(); }
+  try { applyState(await rpc('start_session', { p_mode: selectedMode() })); loadBoard(); }
   catch (e) { msg('app-msg', errText(e)); $('start').disabled = false; }
 };
 
 $('abort').onclick = async () => {
   if (!confirm('Session wirklich abbrechen? Du bekommst dafür keine Tomate.')) return;
-  try { applyState(await rpc('abort_session')); msg('app-msg', 'Session abgebrochen.'); loadFocusers(); }
+  try { applyState(await rpc('abort_session')); msg('app-msg', 'Session abgebrochen.'); loadBoard(); }
   catch (e) { msg('app-msg', errText(e)); }
 };
 
 document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = render));
 
 // Scoreboard alle 30 Sekunden aktualisieren
-setInterval(() => { if (user) { loadBoard(); loadFocusers(); } }, 30000);
+setInterval(() => { if (user) { loadBoard(); } }, 30000);
 // Wenn man zum Tab zurückkehrt: Zustand neu laden
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && user) refreshAll();
