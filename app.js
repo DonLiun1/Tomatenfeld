@@ -319,6 +319,7 @@ function render() {
   $('start').disabled = busy;
   $('start').textContent = run ? 'Läuft …' : isBreak ? 'Pause – bald geht’s weiter' : 'Pomodoro starten';
   $('abort').classList.toggle('hidden', !run);
+  $('break-tip').classList.toggle('hidden', !isBreak);
   $('mode-picker').classList.toggle('locked', busy);
 }
 

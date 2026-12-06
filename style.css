@@ -153,3 +153,10 @@ button.link {
 
 /* Wie viele lernen / Pause */
 .activity { margin: -6px 0 12px; font-size: .85rem; color: var(--muted); }
+
+/* Pausen-Hinweis */
+.break-tip {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; text-align: center;
+  background: #e9f5ea; color: #2f6b37; font-weight: 600; line-height: 1.4;
+}
+.break-tip small { font-weight: 400; opacity: .85; }
