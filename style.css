@@ -150,6 +150,7 @@ button.link {
   box-shadow: 0 0 0 0 rgba(224, 69, 43, .6); animation: pulse 1.6s infinite;
 }
 .live .chip { background: #fff0eb; border-radius: 999px; padding: 3px 10px; color: var(--text); }
+.live .chip.pause { background: #e9f5ea; color: #2f6b37; }
 @keyframes pulse {
   0% { box-shadow: 0 0 0 0 rgba(224, 69, 43, .6); }
   70% { box-shadow: 0 0 0 10px rgba(224, 69, 43, 0); }

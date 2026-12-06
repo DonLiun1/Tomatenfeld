@@ -232,14 +232,15 @@ async function loadFocusers() {
   list.innerHTML = '';
   data.forEach((f) => {
     const chip = document.createElement('span');
-    chip.className = 'chip';
+    const pause = f.phase === 'pause';
+    chip.className = 'chip' + (pause ? ' pause' : '');
     const mins = Math.max(1, Math.ceil((new Date(f.ends_at).getTime() - now()) / 60000));
     const name = document.createElement('b');
     name.textContent = f.username;
-    chip.append(name, document.createTextNode(` · noch ${mins} Min`));
+    chip.append(name, document.createTextNode(pause ? ` · ☕ Pause · noch ${mins} Min` : ` · 🍅 noch ${mins} Min`));
     list.append(chip);
   });
-  $('live-title').textContent = data.length === 1 ? 'Gerade am Lernen:' : `Gerade am Lernen (${data.length}):`;
+  $('live-title').textContent = 'Gerade dabei:';
   box.classList.remove('hidden');
 }
 
