@@ -223,6 +223,26 @@ async function loadBoard() {
   });
 }
 
+// ---------- Gerade am Lernen ----------
+async function loadFocusers() {
+  const { data, error } = await sb.rpc('active_focusers');
+  const box = $('live');
+  if (error || !data || data.length === 0) { box.classList.add('hidden'); return; }
+  const list = $('live-list');
+  list.innerHTML = '';
+  data.forEach((f) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    const mins = Math.max(1, Math.ceil((new Date(f.ends_at).getTime() - now()) / 60000));
+    const name = document.createElement('b');
+    name.textContent = f.username;
+    chip.append(name, document.createTextNode(` · noch ${mins} Min`));
+    list.append(chip);
+  });
+  $('live-title').textContent = data.length === 1 ? 'Gerade am Lernen:' : `Gerade am Lernen (${data.length}):`;
+  box.classList.remove('hidden');
+}
+
 // ---------- Timer ----------
 function applyState(s) {
   state = s;
@@ -244,6 +264,7 @@ async function rpc(name, args) {
 async function refreshAll() {
   try { applyState(await rpc('get_state')); } catch (e) { msg('app-msg', errText(e)); }
   loadBoard();
+  loadFocusers();
   clearInterval(ticker);
   ticker = setInterval(render, 500);
 }
@@ -295,6 +316,7 @@ async function finish() {
     msg('app-msg', `Super! Du hast ${fmtTomatoes(res.awarded)} verdient. Jetzt Pause.`, true);
     applyState(res.state);
     loadBoard();
+    loadFocusers();
   } catch (e) {
     // z.B. Uhr minimal ungenau: kurz warten und neu versuchen
     setTimeout(async () => {
@@ -312,20 +334,20 @@ $('start').onclick = async () => {
     Notification.requestPermission().then(updateNotifyHint);
   }
   $('start').disabled = true;
-  try { applyState(await rpc('start_session', { p_mode: selectedMode() })); }
+  try { applyState(await rpc('start_session', { p_mode: selectedMode() })); loadFocusers(); }
   catch (e) { msg('app-msg', errText(e)); $('start').disabled = false; }
 };
 
 $('abort').onclick = async () => {
   if (!confirm('Session wirklich abbrechen? Du bekommst dafür keine Tomate.')) return;
-  try { applyState(await rpc('abort_session')); msg('app-msg', 'Session abgebrochen.'); }
+  try { applyState(await rpc('abort_session')); msg('app-msg', 'Session abgebrochen.'); loadFocusers(); }
   catch (e) { msg('app-msg', errText(e)); }
 };
 
 document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = render));
 
 // Scoreboard alle 30 Sekunden aktualisieren
-setInterval(() => { if (user) loadBoard(); }, 30000);
+setInterval(() => { if (user) { loadBoard(); loadFocusers(); } }, 30000);
 // Wenn man zum Tab zurückkehrt: Zustand neu laden
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && user) refreshAll();

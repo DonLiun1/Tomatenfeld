@@ -138,3 +138,20 @@ button.link {
 .why p { margin: 0 0 10px; }
 .why .source { font-size: .85rem; color: var(--muted); margin: 0; }
 .why a { color: var(--red-dark); }
+
+/* ---------- Gerade am Lernen ---------- */
+.live {
+  grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  background: #fff; border: 2px solid #ffd2c4; border-radius: 14px; padding: 10px 16px;
+  box-shadow: 0 4px 20px rgba(120, 40, 20, .06); font-size: .95rem;
+}
+.live .pulse {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--red);
+  box-shadow: 0 0 0 0 rgba(224, 69, 43, .6); animation: pulse 1.6s infinite;
+}
+.live .chip { background: #fff0eb; border-radius: 999px; padding: 3px 10px; color: var(--text); }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(224, 69, 43, .6); }
+  70% { box-shadow: 0 0 0 10px rgba(224, 69, 43, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 69, 43, 0); }
+}
