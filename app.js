@@ -95,10 +95,9 @@ function scheduleAlarm() {
     const wait = end - now();
     if (wait > 0) {
       alarmTimer = setTimeout(() => {
-        // Ton am Pausenende nur, wenn eingeschaltet
-        const ring = localStorage.getItem('breakSound') === '1';
-        if (ring) playAlarm(2);
-        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.', !ring);
+        // Ton am Pausenende: gleich wie am Ende der Session
+        playAlarm(2);
+        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.');
         render();
       }, wait + 200);
     }
@@ -412,13 +411,6 @@ $('notify-btn').onclick = async () => {
   if (Notification.permission === 'granted') notify('🍅 Test', 'So sieht die Benachrichtigung aus.');
 };
 $('test-sound').onclick = () => playAlarm(1);
-
-// Schalter: Ton am Pausenende
-$('break-sound').checked = localStorage.getItem('breakSound') === '1';
-$('break-sound').onchange = () => {
-  localStorage.setItem('breakSound', $('break-sound').checked ? '1' : '0');
-  if ($('break-sound').checked) unlockAudio();
-};
 
 // Scoreboard-Zeitraum: Heute / Woche / Gesamt
 function markPeriod() {
