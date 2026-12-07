@@ -332,7 +332,7 @@ function render() {
   $('time').textContent = fmt(remaining);
   ring.classList.toggle('break', isBreak);
   ring.style.strokeDashoffset = String(RING * (1 - Math.max(0, remaining) / total));
-  if (!(document.hidden && blinker)) document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Tomatenfeld` : 'Tomatenfeld · Pomodoro mit Freunden';
+  if (!(document.hidden && blinker)) document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Pomodoro` : 'Pomodoro · by UZH Psychology Students';
 
   const busy = !!run || isBreak;
   $('start').disabled = busy;

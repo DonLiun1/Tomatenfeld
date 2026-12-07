@@ -186,3 +186,4 @@ button.link {
 .feedback textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #e5d5cf; border-radius: 10px; font: inherit; resize: vertical; margin-bottom: 10px; }
 .feedback .fb-msg { margin-left: 12px; font-size: .9rem; color: var(--muted); }
 .feedback button.primary { width: auto; }
+.byline { font-size: .8rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
