@@ -187,3 +187,5 @@ button.link {
 .feedback .fb-msg { margin-left: 12px; font-size: .9rem; color: var(--muted); }
 .feedback button.primary { width: auto; }
 .byline { font-size: .8rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.winner { grid-column: 1 / -1; text-align: center; }
+.winner-frame { border: 2px dashed #e5d5cf; border-radius: 12px; padding: 40px 16px; color: var(--muted); }
