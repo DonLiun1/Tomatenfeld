@@ -160,3 +160,7 @@ button.link {
   background: #e9f5ea; color: #2f6b37; font-weight: 600; line-height: 1.4;
 }
 .break-tip small { font-weight: 400; opacity: .85; }
+
+/* Schriftzug oben rechts */
+.topright { display: flex; align-items: center; gap: 16px; }
+.jucki { font-weight: 800; font-size: 1.1rem; color: var(--red); letter-spacing: .5px; }
