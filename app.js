@@ -397,7 +397,8 @@ document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = async
 }));
 
 // Scoreboard alle 30 Sekunden aktualisieren
-setInterval(() => { if (user) { loadBoard(); } }, 30000);
+// Scoreboard nur nachladen, wenn die Seite sichtbar ist (spart Datenmenge)
+setInterval(() => { if (user && !document.hidden) { loadBoard(); } }, 60000);
 // Wenn man zum Tab zurückkehrt: Zustand neu laden
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && user) refreshAll();
