@@ -320,7 +320,7 @@ function render() {
   $('start').textContent = run ? 'Läuft …' : isBreak ? 'Pause – bald geht’s weiter' : 'Pomodoro starten';
   $('abort').classList.toggle('hidden', !run);
   $('break-tip').classList.toggle('hidden', !isBreak);
-  $('mode-picker').classList.toggle('locked', busy);
+  $('mode-picker').classList.toggle('locked', isBreak); // während der Session darf man wechseln
 }
 
 async function finish() {
@@ -360,7 +360,22 @@ $('abort').onclick = async () => {
   catch (e) { msg('app-msg', errText(e)); }
 };
 
-document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = render));
+// Modus wechseln: vor dem Start nur Anzeige, während der Session auf dem Server umstellen (Zeit bleibt)
+document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = async () => {
+  if (state && state.running) {
+    const mode = selectedMode();
+    try {
+      applyState(await rpc('switch_session', { p_mode: mode }));
+      msg('app-msg', mode === 50 ? 'Auf 50/10 gewechselt, deine Zeit läuft weiter.' : 'Auf 25/5 gewechselt, deine Zeit läuft weiter.', true);
+      loadBoard();
+    } catch (e) {
+      msg('app-msg', errText(e));
+      applyState(await rpc('get_state')); // Auswahl zurücksetzen
+    }
+  } else {
+    render();
+  }
+}));
 
 // Scoreboard alle 30 Sekunden aktualisieren
 setInterval(() => { if (user) { loadBoard(); } }, 30000);
