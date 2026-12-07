@@ -154,6 +154,15 @@ $('auth-form').onsubmit = async (e) => {
 
 $('logout').onclick = () => sb.auth.signOut();
 
+$('rename').onclick = async () => {
+  const cur = ($('me').textContent || '').split(' · ')[0];
+  const name = prompt('Neuer Name (2–20 Zeichen):', cur);
+  if (name === null || name.trim() === cur) return;
+  const { error } = await sb.rpc('rename_user', { p_name: name });
+  if (error) { alert(error.message); return; }
+  loadBoard();
+};
+
 sb.auth.onAuthStateChange((_event, session) => {
   const newUser = session?.user ?? null;
   if (newUser?.id === user?.id) return;
