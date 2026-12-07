@@ -154,6 +154,17 @@ $('auth-form').onsubmit = async (e) => {
 
 $('logout').onclick = () => sb.auth.signOut();
 
+$('fb-send').onclick = async () => {
+  const text = $('fb-text').value.trim();
+  if (!text) return;
+  $('fb-send').disabled = true;
+  const { error } = await sb.rpc('send_feedback', { p_text: text });
+  $('fb-send').disabled = false;
+  if (error) { $('fb-msg').textContent = '⚠️ ' + error.message; return; }
+  $('fb-text').value = '';
+  $('fb-msg').textContent = '✅ Danke! Dein Feedback ist angekommen.';
+};
+
 $('rename').onclick = async () => {
   const cur = ($('me').textContent || '').split(' · ')[0];
   const name = prompt('Neuer Name (2–20 Zeichen):', cur);

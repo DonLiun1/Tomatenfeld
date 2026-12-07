@@ -180,3 +180,9 @@ button.link {
   font: inherit; font-size: .85rem; color: var(--muted); cursor: pointer;
 }
 .period button.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+.feedback { grid-column: 1 / -1; }
+.feedback p { margin: 0 0 10px; }
+.feedback textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #e5d5cf; border-radius: 10px; font: inherit; resize: vertical; margin-bottom: 10px; }
+.feedback .fb-msg { margin-left: 12px; font-size: .9rem; color: var(--muted); }
+.feedback button.primary { width: auto; }
