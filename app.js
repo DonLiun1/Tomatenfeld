@@ -41,7 +41,7 @@ function unlockAudio() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch { /* kein Ton möglich */ }
 }
-function playAlarm(rounds = 4) {
+function playAlarm(rounds = 2) {
   try {
     unlockAudio();
     const ctx = audioCtx;
@@ -95,8 +95,10 @@ function scheduleAlarm() {
     const wait = end - now();
     if (wait > 0) {
       alarmTimer = setTimeout(() => {
-        // kein Ton am Pausenende, nur leise Mitteilung
-        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.', true);
+        // Ton am Pausenende nur, wenn eingeschaltet
+        const ring = localStorage.getItem('breakSound') === '1';
+        if (ring) playAlarm(2);
+        notify('☕ Pause vorbei!', 'Du kannst die nächste Session starten.', !ring);
         render();
       }, wait + 200);
     }
@@ -168,10 +170,8 @@ sb.auth.onAuthStateChange((_event, session) => {
 
 // ---------- Scoreboard ----------
 async function loadBoard() {
-  const { data, error } = await sb.from('profiles')
-    .select('id, username, tomatoes')
-    .order('tomatoes', { ascending: false })
-    .order('username');
+  const period = localStorage.getItem('boardPeriod') || 'all';
+  const { data, error } = await sb.rpc('scoreboard', { p_period: period });
   if (error) return;
   // Wer gerade lernt oder Pause macht
   const status = {};
@@ -234,7 +234,7 @@ async function loadBoard() {
   const TOP = 10; // nur die Top 10 anzeigen, eigener Rang darunter
   const meIdx = data.findIndex((p) => p.id === user?.id);
   data.forEach((p, i) => {
-    if (p.id === user?.id) $('me').textContent = `${p.username} · ${fmtTomatoes(p.tomatoes)}`;
+    if (p.id === user?.id) $('me').textContent = `${p.username} · ${fmtTomatoes(p.total)}`;
     if (i < 3) return; // die ersten drei stehen auf dem Podest
     if (i >= TOP && i !== meIdx) return;
     if (i >= TOP && i === meIdx) {
@@ -328,7 +328,7 @@ async function finish() {
   completing = true;
   try {
     const res = await rpc('complete_session');
-    playAlarm(4);
+    playAlarm(2);
     notify('🍅 Fertig!', `Du hast ${fmtTomatoes(res.awarded)} verdient. Zeit für eine Pause.`);
     msg('app-msg', `Super! Du hast ${fmtTomatoes(res.awarded)} verdient. Jetzt Pause.`, true);
     applyState(res.state);
@@ -392,6 +392,25 @@ $('notify-btn').onclick = async () => {
   if (Notification.permission === 'granted') notify('🍅 Test', 'So sieht die Benachrichtigung aus.');
 };
 $('test-sound').onclick = () => playAlarm(1);
+
+// Schalter: Ton am Pausenende
+$('break-sound').checked = localStorage.getItem('breakSound') === '1';
+$('break-sound').onchange = () => {
+  localStorage.setItem('breakSound', $('break-sound').checked ? '1' : '0');
+  if ($('break-sound').checked) unlockAudio();
+};
+
+// Scoreboard-Zeitraum: Heute / Woche / Gesamt
+function markPeriod() {
+  const cur = localStorage.getItem('boardPeriod') || 'all';
+  document.querySelectorAll('#period button').forEach((b) => b.classList.toggle('active', b.dataset.p === cur));
+}
+document.querySelectorAll('#period button').forEach((b) => (b.onclick = () => {
+  localStorage.setItem('boardPeriod', b.dataset.p);
+  markPeriod();
+  loadBoard();
+}));
+markPeriod();
 updateNotifyHint();
 
 // Start

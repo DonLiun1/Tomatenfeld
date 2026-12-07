@@ -168,3 +168,15 @@ button.link {
   margin: 14px 0 0; padding: 10px 12px; border-radius: 10px;
   background: #fff4d6; color: #6b5200; font-size: .85rem; line-height: 1.4;
 }
+
+/* Schalter Pausen-Ton */
+.toggle { display: block; margin-top: 8px; font-size: .85rem; color: var(--muted); cursor: pointer; }
+.toggle input { vertical-align: middle; margin-right: 4px; }
+
+/* Scoreboard-Zeitraum */
+.period { display: flex; gap: 4px; margin: 0 0 12px; background: #fbf1ec; padding: 3px; border-radius: 10px; }
+.period button {
+  flex: 1; border: 0; background: none; padding: 6px 0; border-radius: 8px;
+  font: inherit; font-size: .85rem; color: var(--muted); cursor: pointer;
+}
+.period button.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

@@ -76,10 +76,16 @@
         <span id="notify-denied" class="hidden">Benachrichtigungen sind blockiert. Klick links neben der Adresse auf das Symbol und erlaube sie.</span>
       </div>
       <button id="test-sound" class="link">🔊 Ton testen</button>
+      <label class="toggle"><input type="checkbox" id="break-sound" /> 🔔 Ton am Ende der Pause</label>
     </section>
 
     <aside class="card scoreboard">
       <h2>Scoreboard</h2>
+      <div id="period" class="period">
+        <button data-p="day">Heute</button>
+        <button data-p="week">Woche</button>
+        <button data-p="all">Gesamt</button>
+      </div>
       <div id="activity" class="activity hidden"></div>
       <div id="podium" class="podium"></div>
       <ol id="board"></ol>
