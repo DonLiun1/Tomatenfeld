@@ -339,6 +339,8 @@ function render() {
   $('start').textContent = run ? 'Läuft …' : isBreak ? 'Pause – bald geht’s weiter' : 'Pomodoro starten';
   $('abort').classList.toggle('hidden', !run);
   $('break-tip').classList.toggle('hidden', !isBreak);
+  // Nach der Pause die alte Meldung „Jetzt Pause“ ersetzen
+  if (!busy && $('app-msg').textContent.includes('Jetzt Pause')) msg('app-msg', 'Pause vorbei! Bereit für die nächste Runde.', true);
   $('mode-picker').classList.toggle('locked', isBreak); // während der Session darf man wechseln
 }
 
