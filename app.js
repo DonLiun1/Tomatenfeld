@@ -330,18 +330,18 @@ async function loadWeek() {
     const d = (new Date(s.ended_at).getDay() + 6) % 7;
     mins[d] += s.focus_minutes; tom[d] += Number(s.tomatoes_awarded);
   });
-  const max = Math.max(60, ...mins);
+  const max = Math.max(1, ...tom);
   const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const todayIdx = weekOffset === 0 ? (new Date().getDay() + 6) % 7 : -1;
   const bars = $('wk-bars');
   bars.innerHTML = '';
   days.forEach((name, i) => {
     const b = document.createElement('div');
-    b.className = 'bar' + (mins[i] ? '' : ' zero') + (i === todayIdx ? ' today' : '');
+    b.className = 'bar' + (tom[i] ? '' : ' zero') + (i === todayIdx ? ' today' : '');
     const day = new Date(monday); day.setDate(monday.getDate() + i);
     b.title = `${name} ${day.getDate()}.${day.getMonth() + 1}.: ${fmtDur(mins[i]) || '0 Min'} gelernt, ${fmtTomatoes(tom[i])}`;
-    const v = document.createElement('div'); v.className = 'val'; v.textContent = fmtDur(mins[i]);
-    const f = document.createElement('div'); f.className = 'fill'; f.style.height = `${(mins[i] / max) * 120}px`;
+    const v = document.createElement('div'); v.className = 'val'; v.textContent = tom[i] ? fmtTomatoes(tom[i]) : '';
+    const f = document.createElement('div'); f.className = 'fill'; f.style.height = `${(tom[i] / max) * 120}px`;
     const l = document.createElement('div'); l.className = 'day'; l.textContent = name;
     b.append(v, f, l);
     bars.append(b);
@@ -352,7 +352,7 @@ async function loadWeek() {
   $('wk-next').disabled = weekOffset >= 0;
   const totalMin = mins.reduce((a, b) => a + b, 0), totalTom = tom.reduce((a, b) => a + b, 0);
   $('wk-total').textContent = totalMin || totalTom
-    ? `Gesamt: ${fmtDur(totalMin) || '0 Min'} gelernt · ${fmtTomatoes(totalTom)}`
+    ? `Gesamt: ${fmtTomatoes(totalTom)} · ${fmtDur(totalMin) || '0 Min'} gelernt`
     : 'In dieser Woche noch keine fertige Session.';
 }
 $('wk-prev').onclick = () => { weekOffset -= 1; loadWeek(); };
