@@ -13,6 +13,7 @@ let completing = false;
 let registerMode = false;
 let party = null;          // Party-Code, wenn man in einer Party ist
 let partyPoll = null;
+let messagesLoaded = false;
 
 // ---------- Hilfsfunktionen ----------
 const now = () => Date.now() + clockOffset;
@@ -207,9 +208,46 @@ sb.auth.onAuthStateChange((_event, session) => {
     clearInterval(ticker);
     clearInterval(partyPoll);
     party = null;
+    messagesLoaded = false;
+    $('messages').innerHTML = '';
     state = null;
   }
 });
+
+// ---------- Persönliche Nachrichten ----------
+async function loadMessages() {
+  const box = $('messages');
+  const { data, error } = await sb.rpc('my_messages');
+  if (error || !data) return;
+  box.innerHTML = '';
+  data.forEach((m) => {
+    const card = document.createElement('section');
+    card.className = 'card note';
+    const h = document.createElement('h2'); h.textContent = '✉️ Nachricht für dich';
+    const p = document.createElement('p'); p.className = 'note-text'; p.textContent = m.text;
+    const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 900; ta.placeholder = 'Antworten …';
+    const send = document.createElement('button'); send.className = 'primary'; send.textContent = 'Antwort senden';
+    const close = document.createElement('button'); close.className = 'link'; close.textContent = 'Schliessen';
+    const info = document.createElement('span'); info.className = 'note-msg';
+    const row = document.createElement('div'); row.className = 'note-actions';
+    row.append(send, close, info);
+    card.append(h, p, ta, row);
+    box.append(card);
+    send.onclick = async () => {
+      const text = ta.value.trim();
+      if (!text) { ta.focus(); return; }
+      send.disabled = true;
+      const { error: e } = await sb.rpc('send_feedback', { p_text: `↩️ Antwort auf Nachricht: ${text}` });
+      if (e) { send.disabled = false; info.textContent = '⚠️ ' + e.message; return; }
+      await sb.rpc('dismiss_message', { p_id: m.id });
+      card.innerHTML = '';
+      const ok = document.createElement('p'); ok.className = 'note-text'; ok.textContent = '✅ Danke! Deine Antwort ist angekommen.';
+      card.append(ok);
+      setTimeout(() => card.remove(), 4000);
+    };
+    close.onclick = async () => { await sb.rpc('dismiss_message', { p_id: m.id }); card.remove(); };
+  });
+}
 
 // ---------- Party: zusammen lernen ----------
 function renderParty(data) {
@@ -436,6 +474,7 @@ async function refreshAll() {
   loadPoll();
   loadParty();
   loadWeek();
+  if (!messagesLoaded) { messagesLoaded = true; loadMessages(); }
   clearInterval(ticker);
   ticker = setInterval(render, 500);
 }

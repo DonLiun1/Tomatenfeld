@@ -231,3 +231,14 @@ button.link {
 .bar.today .day { color: var(--text); font-weight: 700; }
 .bar .day { font-size: .8rem; color: var(--muted); margin-top: 5px; }
 .wk-total { margin: 12px 0 0; font-size: .9rem; color: var(--muted); }
+
+/* Persönliche Nachricht */
+#messages { grid-column: 1 / -1; display: contents; }
+.note { grid-column: 1 / -1; border: 2px solid var(--red); }
+.note h2 { margin-bottom: 8px; }
+.note .note-text { white-space: pre-line; line-height: 1.5; margin: 0 0 12px; }
+.note textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #e5d5cf; border-radius: 10px; font: inherit; resize: vertical; margin-bottom: 8px; }
+.note .note-actions { display: flex; gap: 12px; align-items: center; }
+.note .note-actions button.primary { width: auto; }
+.note .note-actions button.link { margin: 0; }
+.note .note-msg { font-size: .9rem; color: var(--muted); }
