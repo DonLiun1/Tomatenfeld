@@ -196,3 +196,8 @@ button.link {
 .poll-btns button.active { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
 .poll-btns button:disabled { cursor: not-allowed; opacity: .6; }
 .poll-result { margin-top: 8px; font-size: .85rem; color: var(--muted); }
+#app-view > .poll { grid-column: 1 / -1; margin-top: 0; display: flex; gap: 20px; align-items: center; border: none; }
+.poll-text { flex: 1; }
+.poll-text p { margin: 4px 0 0; }
+.poll-side { width: 260px; }
+@media (max-width: 760px) { #app-view > .poll { flex-direction: column; align-items: stretch; } .poll-side { width: auto; } }
