@@ -80,6 +80,7 @@
       <div id="break-tip" class="break-tip hidden">🌿 Pause! Laptop zu und ab an die frische Luft.<br><small>Der Timer läuft weiter, auch wenn der Laptop zu ist.</small></div>
       <button id="start" class="primary big">Pomodoro starten</button>
       <button id="abort" class="link hidden">Session abbrechen (keine Tomate)</button>
+      <button id="end-break" class="link hidden">Lernsession beenden (Pause stoppen, Tomate bleibt)</button>
       <p id="app-msg" class="msg"></p>
       <div id="notify-hint" class="hint hidden">
         🔔 Damit du am Ende der Session benachrichtigt wirst:
@@ -87,6 +88,25 @@
         <span id="notify-denied" class="hidden">Benachrichtigungen sind blockiert. Klick links neben der Adresse auf das Symbol und erlaube sie.</span>
       </div>
       <button id="test-sound" class="link">🔊 Ton testen</button>
+
+      <div id="party" class="party">
+        <div id="party-out">
+          <b>👥 Zusammen lernen</b>
+          <p>Erstelle eine Party und gib den Code weiter. Wer auf Start drückt, startet die Session für alle in der Party gleichzeitig.</p>
+          <div class="party-row">
+            <button id="party-create" class="small-btn">Party erstellen</button>
+            <input id="party-code" type="text" maxlength="4" placeholder="Code" autocomplete="off" />
+            <button id="party-join" class="small-btn">Beitreten</button>
+          </div>
+        </div>
+        <div id="party-in" class="hidden">
+          <b>👥 Party <span id="party-name" class="party-code"></span></b>
+          <p>Gib diesen Code den anderen. Wer auf Start drückt, startet für alle, die bereit sind.</p>
+          <ul id="party-members"></ul>
+          <button id="party-leave" class="link">Party verlassen</button>
+        </div>
+        <p id="party-msg" class="msg"></p>
+      </div>
     </section>
 
     <aside class="card scoreboard">
@@ -101,6 +121,19 @@
       <ol id="board"></ol>
       <p class="prize">🏆 Wer bis Ende Woche (Sonntag, 24 Uhr) die meisten Tomaten hat, gewinnt die Woche und darf ein Bild aussuchen, das unten auf der Website angezeigt wird.</p>
     </aside>
+
+    <section class="card stats">
+      <div class="stats-head">
+        <h2>📊 Deine Woche</h2>
+        <div class="stats-nav">
+          <button id="wk-prev" title="Woche davor">‹</button>
+          <span id="wk-label"></span>
+          <button id="wk-next" title="Woche danach">›</button>
+        </div>
+      </div>
+      <div id="wk-bars" class="bars"></div>
+      <p id="wk-total" class="wk-total"></p>
+    </section>
 
     <section class="card why">
       <h2>🧠 Warum Pomodoro?</h2>

@@ -11,6 +11,8 @@ let clockOffset = 0;       // Serverzeit minus lokale Zeit (ms)
 let ticker = null;
 let completing = false;
 let registerMode = false;
+let party = null;          // Party-Code, wenn man in einer Party ist
+let partyPoll = null;
 
 // ---------- Hilfsfunktionen ----------
 const now = () => Date.now() + clockOffset;
@@ -93,7 +95,9 @@ function scheduleAlarm() {
   } else if (state.break_until) {
     const end = new Date(state.break_until).getTime();
     const wait = end - now();
-    if (wait > 0) {
+    if (wait > 0 && state.break_ended) {
+      alarmTimer = setTimeout(render, wait + 200); // nur Start-Knopf wieder freigeben, kein Ton
+    } else if (wait > 0) {
       alarmTimer = setTimeout(() => {
         // Ton am Pausenende: gleich wie am Ende der Session
         playAlarm(2);
@@ -201,9 +205,120 @@ sb.auth.onAuthStateChange((_event, session) => {
   } else {
     show('auth');
     clearInterval(ticker);
+    clearInterval(partyPoll);
+    party = null;
     state = null;
   }
 });
+
+// ---------- Party: zusammen lernen ----------
+function renderParty(data) {
+  party = data.code || null;
+  $('party-out').classList.toggle('hidden', !!party);
+  $('party-in').classList.toggle('hidden', !party);
+  const ul = $('party-members');
+  ul.innerHTML = '';
+  if (party) {
+    $('party-name').textContent = party;
+    (data.members || []).forEach((m) => {
+      const li = document.createElement('li');
+      if (m.away) li.classList.add('away');
+      const n = document.createElement('span');
+      n.textContent = m.username + (m.me ? ' (du)' : '');
+      const s = document.createElement('span');
+      const mins = m.ends_at ? Math.max(1, Math.ceil((new Date(m.ends_at).getTime() - now()) / 60000)) : 0;
+      s.textContent = m.away ? '💤 nicht da' : m.phase === 'focus' ? `🍅 ${mins} Min` : m.phase === 'pause' ? `☕ ${mins} Min` : '✅ bereit';
+      li.append(n, s);
+      ul.append(li);
+    });
+  }
+  // Wenn jemand anderes für alle gestartet hat: eigenen Timer übernehmen
+  const st = data.state;
+  if (st && state && new Date(st.server_now) >= new Date(state.server_now)
+      && (st.running?.id ?? null) !== (state.running?.id ?? null)) {
+    const startedByOther = st.running && !state.running;
+    applyState(st);
+    loadBoard();
+    if (startedByOther) {
+      msg('app-msg', 'Die Party hat eine Session gestartet. Los geht’s! 🍅', true);
+      notify('👥 Party-Session gestartet', 'Deine Session läuft jetzt.', true);
+    }
+  }
+  clearInterval(partyPoll);
+  if (party) partyPoll = setInterval(loadParty, 10000); // alle 10 s, nur solange man in einer Party ist
+  render();
+}
+async function loadParty() {
+  if (!user) return;
+  const { data, error } = await sb.rpc('party_state');
+  if (!error && data) renderParty(data);
+}
+async function partyAction(name, args) {
+  unlockAudio();
+  msg('party-msg', '');
+  const { data, error } = await sb.rpc(name, args);
+  if (error) { msg('party-msg', error.message); return; }
+  if (name === 'party_leave') { renderParty({ code: null }); return; }
+  renderParty(data);
+}
+$('party-create').onclick = () => partyAction('party_create');
+$('party-join').onclick = () => {
+  const code = $('party-code').value.trim();
+  if (code) partyAction('party_join', { p_code: code });
+};
+$('party-code').onkeydown = (e) => { if (e.key === 'Enter') $('party-join').click(); };
+$('party-leave').onclick = () => partyAction('party_leave');
+
+// ---------- Wochenstatistik ----------
+let weekOffset = 0;
+const fmtDur = (min) => {
+  if (!min) return '';
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? `${h} h${m ? ' ' + m : ''}` : `${m} Min`;
+};
+async function loadWeek() {
+  if (!user) return;
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + weekOffset * 7);
+  const next = new Date(monday); next.setDate(monday.getDate() + 7);
+  const { data, error } = await sb.from('sessions')
+    .select('focus_minutes, ended_at, tomatoes_awarded')
+    .eq('user_id', user.id).eq('status', 'done')
+    .gte('ended_at', monday.toISOString()).lt('ended_at', next.toISOString());
+  if (error) return;
+  const mins = [0, 0, 0, 0, 0, 0, 0], tom = [0, 0, 0, 0, 0, 0, 0];
+  data.forEach((s) => {
+    const d = (new Date(s.ended_at).getDay() + 6) % 7;
+    mins[d] += s.focus_minutes; tom[d] += Number(s.tomatoes_awarded);
+  });
+  const max = Math.max(60, ...mins);
+  const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const todayIdx = weekOffset === 0 ? (new Date().getDay() + 6) % 7 : -1;
+  const bars = $('wk-bars');
+  bars.innerHTML = '';
+  days.forEach((name, i) => {
+    const b = document.createElement('div');
+    b.className = 'bar' + (mins[i] ? '' : ' zero') + (i === todayIdx ? ' today' : '');
+    const day = new Date(monday); day.setDate(monday.getDate() + i);
+    b.title = `${name} ${day.getDate()}.${day.getMonth() + 1}.: ${fmtDur(mins[i]) || '0 Min'} gelernt, ${fmtTomatoes(tom[i])}`;
+    const v = document.createElement('div'); v.className = 'val'; v.textContent = fmtDur(mins[i]);
+    const f = document.createElement('div'); f.className = 'fill'; f.style.height = `${(mins[i] / max) * 120}px`;
+    const l = document.createElement('div'); l.className = 'day'; l.textContent = name;
+    b.append(v, f, l);
+    bars.append(b);
+  });
+  const last = new Date(next); last.setDate(next.getDate() - 1);
+  $('wk-label').textContent = weekOffset === 0 ? 'Diese Woche' : weekOffset === -1 ? 'Letzte Woche'
+    : `${monday.getDate()}.${monday.getMonth() + 1}. – ${last.getDate()}.${last.getMonth() + 1}.`;
+  $('wk-next').disabled = weekOffset >= 0;
+  const totalMin = mins.reduce((a, b) => a + b, 0), totalTom = tom.reduce((a, b) => a + b, 0);
+  $('wk-total').textContent = totalMin || totalTom
+    ? `Gesamt: ${fmtDur(totalMin) || '0 Min'} gelernt · ${fmtTomatoes(totalTom)}`
+    : 'In dieser Woche noch keine fertige Session.';
+}
+$('wk-prev').onclick = () => { weekOffset -= 1; loadWeek(); };
+$('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek(); } };
 
 // ---------- Scoreboard ----------
 async function loadBoard() {
@@ -319,6 +434,8 @@ async function refreshAll() {
   try { applyState(await rpc('get_state')); } catch (e) { msg('app-msg', errText(e)); }
   loadBoard();
   loadPoll();
+  loadParty();
+  loadWeek();
   clearInterval(ticker);
   ticker = setInterval(render, 500);
 }
@@ -336,7 +453,7 @@ function render() {
     remaining = start + total - now();
     phase = 'Fokus';
     if (remaining <= 0) finish();
-  } else if (breakUntil > now()) {
+  } else if (breakUntil > now() && !state.break_ended) {
     remaining = breakUntil - now();
     total = (state.break_minutes || 5) * 60000;
     phase = 'Pause ☕';
@@ -354,9 +471,13 @@ function render() {
   if (!(document.hidden && blinker)) document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Pomodoro` : 'Pomodoro · by UZH Psychology Students';
 
   const busy = !!run || isBreak;
-  $('start').disabled = busy;
-  $('start').textContent = run ? 'Läuft …' : isBreak ? 'Pause – bald geht’s weiter' : 'Pomodoro starten';
+  const locked = !busy && breakUntil > now(); // Pause beendet, aber Pause-Regel läuft noch
+  const hhmm = new Date(breakUntil - clockOffset).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  $('start').disabled = busy || locked;
+  $('start').textContent = run ? 'Läuft …' : isBreak ? 'Pause – bald geht’s weiter'
+    : locked ? `Nächste Session ab ${hhmm}` : party ? 'Pomodoro für alle starten' : 'Pomodoro starten';
   $('abort').classList.toggle('hidden', !run);
+  $('end-break').classList.toggle('hidden', !isBreak);
   $('break-tip').classList.toggle('hidden', !isBreak);
   // Nach der Pause die alte Meldung „Jetzt Pause“ ersetzen
   if (!busy && $('app-msg').textContent.includes('Jetzt Pause')) msg('app-msg', 'Pause vorbei! Bereit für die nächste Runde.', true);
@@ -373,6 +494,7 @@ async function finish() {
     msg('app-msg', `Super! Du hast ${fmtTomatoes(res.awarded)} verdient. Jetzt Pause.`, true);
     applyState(res.state);
     loadBoard();
+    loadWeek();
   } catch (e) {
     // z.B. Uhr minimal ungenau: kurz warten und neu versuchen
     setTimeout(async () => {
@@ -390,8 +512,26 @@ $('start').onclick = async () => {
     Notification.requestPermission().then(updateNotifyHint);
   }
   $('start').disabled = true;
-  try { applyState(await rpc('start_session', { p_mode: selectedMode() })); loadBoard(); }
+  try {
+    if (party) {
+      const res = await rpc('party_start', { p_mode: selectedMode() });
+      applyState(res.state);
+      let t = res.started.length ? `Gestartet für: ${res.started.join(', ')}.` : 'Niemand war bereit.';
+      if (res.skipped.length) t += ` Nicht gestartet (läuft schon, Pause oder nicht da): ${res.skipped.join(', ')}.`;
+      msg('app-msg', t, res.started.length > 0);
+      loadParty();
+    } else {
+      applyState(await rpc('start_session', { p_mode: selectedMode() }));
+    }
+    loadBoard();
+  }
   catch (e) { msg('app-msg', errText(e)); $('start').disabled = false; }
+};
+
+$('end-break').onclick = async () => {
+  if (!confirm('Lernsession beenden? Deine Tomate bleibt, der Pausen-Timer stoppt und es klingelt nicht mehr. Eine neue Session kannst du erst nach der normalen Pausenzeit starten.')) return;
+  try { applyState(await rpc('end_break')); msg('app-msg', 'Lernsession beendet. Gut gemacht! 🍅', true); loadBoard(); loadParty(); }
+  catch (e) { msg('app-msg', errText(e)); }
 };
 
 $('abort').onclick = async () => {

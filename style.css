@@ -201,3 +201,33 @@ button.link {
 .poll-text p { margin: 4px 0 0; }
 .poll-side { width: 260px; }
 @media (max-width: 760px) { #app-view > .poll { flex-direction: column; align-items: stretch; } .poll-side { width: auto; } }
+
+/* Party */
+.party { margin-top: 18px; padding: 14px; border-radius: 12px; background: #fbf1ec; text-align: left; font-size: .9rem; }
+.party p { margin: 4px 0 10px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.party-row { display: flex; gap: 8px; }
+.party-row input { width: 80px; padding: 8px; border: 1px solid #e5d3cb; border-radius: 10px; font: inherit; text-transform: uppercase; text-align: center; letter-spacing: 2px; }
+.small-btn { padding: 8px 12px; border: 1px solid #e5d3cb; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.small-btn:hover { border-color: var(--red); }
+.party-code { font-family: ui-monospace, monospace; background: #fff; padding: 2px 8px; border-radius: 8px; letter-spacing: 2px; }
+#party-members { list-style: none; margin: 0; padding: 0; }
+#party-members li { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 8px; }
+#party-members li:nth-child(odd) { background: #fff; }
+#party-members li.away { opacity: .45; }
+.party .msg { margin: 6px 0 0; }
+.party button.link { margin-top: 6px; }
+
+/* Wochenstatistik */
+.stats-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.stats-head h2 { margin: 0; }
+.stats-nav { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); }
+.stats-nav button { border: 1px solid #e5d3cb; background: #fff; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 1rem; line-height: 1; }
+.stats-nav button:disabled { opacity: .35; cursor: default; }
+.bars { display: flex; gap: 8px; align-items: flex-end; height: 170px; padding-top: 8px; }
+.bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.bar .val { font-size: .72rem; color: var(--muted); margin-bottom: 3px; white-space: nowrap; }
+.bar .fill { width: 100%; max-width: 44px; background: var(--red); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+.bar.zero .fill { background: #f0dcd3; }
+.bar.today .day { color: var(--text); font-weight: 700; }
+.bar .day { font-size: .8rem; color: var(--muted); margin-top: 5px; }
+.wk-total { margin: 12px 0 0; font-size: .9rem; color: var(--muted); }
