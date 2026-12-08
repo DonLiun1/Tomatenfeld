@@ -153,6 +153,24 @@ $('auth-form').onsubmit = async (e) => {
 
 $('logout').onclick = () => sb.auth.signOut();
 
+// Abstimmung: Teams ja/nein
+async function loadPoll() {
+  const { data, error } = await sb.rpc('poll_state');
+  if (error || !data) return;
+  document.querySelectorAll('#poll button').forEach((b) => {
+    b.classList.toggle('active', data.mine !== null && String(Number(data.mine)) === b.dataset.v);
+    b.disabled = data.closed;
+  });
+  $('poll-result').textContent = data.mine !== null || data.closed
+    ? `${data.yes} Ja · ${data.no} Nein` + (data.closed ? ' · Abstimmung beendet' : '')
+    : 'Stimm ab, dann siehst du das Ergebnis.';
+}
+document.querySelectorAll('#poll button').forEach((b) => (b.onclick = async () => {
+  const { error } = await sb.rpc('poll_vote', { p_yes: b.dataset.v === '1' });
+  if (error) { $('poll-result').textContent = '⚠️ ' + error.message; return; }
+  loadPoll();
+}));
+
 $('fb-send').onclick = async () => {
   const text = $('fb-text').value.trim();
   if (!text) return;
@@ -300,6 +318,7 @@ async function rpc(name, args) {
 async function refreshAll() {
   try { applyState(await rpc('get_state')); } catch (e) { msg('app-msg', errText(e)); }
   loadBoard();
+  loadPoll();
   clearInterval(ticker);
   ticker = setInterval(render, 500);
 }

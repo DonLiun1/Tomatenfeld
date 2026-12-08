@@ -189,3 +189,10 @@ button.link {
 .byline { font-size: .8rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
 .winner { grid-column: 1 / -1; text-align: center; }
 .winner-frame { border: 2px dashed #e5d5cf; border-radius: 12px; padding: 40px 16px; color: var(--muted); }
+.poll { margin-top: 12px; padding: 12px; border: 1px solid #e5d5cf; border-radius: 10px; font-size: .9rem; }
+.poll p { margin: 6px 0 10px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.poll-btns { display: flex; gap: 8px; }
+.poll-btns button { flex: 1; padding: 8px; border: 1px solid #e5d5cf; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.poll-btns button.active { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.poll-btns button:disabled { cursor: not-allowed; opacity: .6; }
+.poll-result { margin-top: 8px; font-size: .85rem; color: var(--muted); }
