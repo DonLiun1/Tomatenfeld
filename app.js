@@ -156,7 +156,70 @@ $('auth-form').onsubmit = async (e) => {
   }
 };
 
-$('logout').onclick = () => sb.auth.signOut();
+$('logout').onclick = () => {
+  if (isGuest() && !confirm('Als Gast abmelden? Ohne Konto gehen deine Tomaten dabei verloren.')) return;
+  sb.auth.signOut();
+};
+
+// ---------- Gast-Modus ----------
+const isGuest = () => !!user?.is_anonymous;
+function updateGuestUI() {
+  const g = isGuest();
+  $('rename').classList.toggle('hidden', g);
+  $('signup-open').classList.toggle('hidden', !g);
+  $('logout').textContent = g ? 'Gast beenden' : 'Abmelden';
+  $('poll').classList.toggle('hidden', g);
+  if (g) $('me').textContent = '👤 Gast';
+}
+function openSignup(afterTomato) {
+  $('su-title').textContent = afterTomato ? '🍅 Super, deine Tomate ist verdient!' : '🍅 Konto erstellen';
+  msg('su-msg', '');
+  $('signup-modal').classList.remove('hidden');
+  setTimeout(() => $('su-name').focus(), 50);
+}
+$('signup-open').onclick = () => openSignup(false);
+$('su-later').onclick = () => $('signup-modal').classList.add('hidden');
+$('guest').onclick = async () => {
+  $('guest').disabled = true;
+  msg('auth-msg', '');
+  const { error } = await sb.auth.signInAnonymously();
+  $('guest').disabled = false;
+  if (error) msg('auth-msg', errText(error));
+};
+$('signup-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $('su-name').value.trim();
+  const email = $('su-email').value.trim();
+  const password = $('su-password').value;
+  $('su-submit').disabled = true;
+  msg('su-msg', '');
+  try {
+    const { error: e0 } = await sb.rpc('rename_user', { p_name: name });
+    if (e0) throw e0;
+    const { data: d1, error: e1 } = await sb.auth.updateUser({ email });
+    if (e1) throw e1;
+    const { error: e2 } = await sb.auth.updateUser({ password });
+    if (e2) throw e2;
+    user = d1.user;
+    const { data: fresh } = await sb.auth.getUser();
+    if (fresh?.user) user = fresh.user;
+    if (isGuest()) {
+      msg('su-msg', 'Fast geschafft! Bestätige deine E-Mail, dann ist dein Konto fertig.', true);
+      return;
+    }
+    $('signup-modal').classList.add('hidden');
+    updateGuestUI();
+    msg('app-msg', '✅ Konto erstellt! Deine Tomaten sind gespeichert.', true);
+    loadBoard();
+    loadPoll();
+  } catch (err) {
+    let t = errText(err);
+    if (/already|registered|exists/i.test(t)) t = 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich als Gast ab und dann mit deinem Konto an.';
+    msg('su-msg', t);
+  } finally {
+    $('su-submit').disabled = false;
+  }
+};
 
 // Abstimmung: Teams ja/nein
 async function loadPoll() {
@@ -198,10 +261,11 @@ $('rename').onclick = async () => {
 
 sb.auth.onAuthStateChange((_event, session) => {
   const newUser = session?.user ?? null;
-  if (newUser?.id === user?.id) return;
+  if (newUser?.id === user?.id) { user = newUser || user; if (user) updateGuestUI(); return; }
   user = newUser;
   if (user) {
     show('app');
+    updateGuestUI();
     setTimeout(refreshAll, 0); // ausserhalb des Auth-Callbacks laden
   } else {
     show('auth');
@@ -534,6 +598,7 @@ async function finish() {
     playAlarm(2);
     notify('🍅 Fertig!', `Du hast ${fmtTomatoes(res.awarded)} verdient. Zeit für eine Pause.`);
     msg('app-msg', `Super! Du hast ${fmtTomatoes(res.awarded)} verdient. Jetzt Pause.`, true);
+    if (isGuest()) openSignup(true);
     applyState(res.state);
     loadBoard();
     loadWeek();

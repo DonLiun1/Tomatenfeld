@@ -13,6 +13,7 @@
     <div class="topright">
       <div id="userbox" class="hidden">
         <span id="me"></span>
+        <button id="signup-open" class="link strong hidden">Konto erstellen</button>
         <button id="rename" class="link">Name ändern</button>
         <button id="logout" class="link">Abmelden</button>
       </div>
@@ -39,6 +40,11 @@
         <button id="auth-submit" type="submit" class="primary">Anmelden</button>
         <p id="auth-msg" class="msg"></p>
       </form>
+      <div class="guest-row">
+        <span>oder</span>
+        <button id="guest" class="guest-btn">👤 Als Gast ausprobieren</button>
+        <small>Ohne E-Mail. Nach deiner ersten Tomate kannst du ein Konto erstellen, damit sie gespeichert wird.</small>
+      </div>
     </div>
   </main>
 
@@ -170,6 +176,28 @@
       <div class="winner-frame">Hier erscheinen die Bilder der Top 3 dieser Woche.</div>
     </section>
   </main>
+
+  <!-- Konto erstellen (für Gäste) -->
+  <div id="signup-modal" class="modal hidden">
+    <div class="card modal-box">
+      <h2 id="su-title">🍅 Deine erste Tomate!</h2>
+      <p>Erstelle ein Konto, damit deine Tomaten gespeichert werden und du im Scoreboard erscheinst. Deine bisherigen Tomaten bleiben erhalten.</p>
+      <form id="signup-form">
+        <label>Name (wird im Scoreboard angezeigt)
+          <input id="su-name" type="text" minlength="2" maxlength="20" required autocomplete="nickname" />
+        </label>
+        <label>E-Mail
+          <input id="su-email" type="email" required autocomplete="email" />
+        </label>
+        <label>Passwort
+          <input id="su-password" type="password" minlength="6" required autocomplete="new-password" />
+        </label>
+        <button id="su-submit" type="submit" class="primary">Konto erstellen</button>
+        <p id="su-msg" class="msg"></p>
+      </form>
+      <button id="su-later" class="link">Später</button>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
