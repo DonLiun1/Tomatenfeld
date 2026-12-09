@@ -266,3 +266,4 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .lvl-bronze { background: linear-gradient(135deg, #f3d3b3, #d9a273); color: #6b3d14; border-color: #c88b57; }
 .lvl-silver { background: linear-gradient(135deg, #f4f6f8, #c9cfd6); color: #434b55; border-color: #aab2bc; }
 .lvl-gold { background: linear-gradient(135deg, #fff1b8, #f2c94c); color: #7a5600; border-color: #d9a91f; }
+.podium .lvl { margin-left: 4px; font-size: .66rem; padding: 0 5px; }

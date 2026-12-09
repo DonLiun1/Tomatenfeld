@@ -487,7 +487,7 @@ async function loadBoard() {
     score.className = 'pscore';
     score.textContent = p ? fmtTomatoes(p.tomatoes) : '';
     const plv = p && levelBadge(p.total);
-    if (plv) name.append(plv);
+    if (plv) score.append(plv);
     who.append(medal, name, score);
     if (pb) who.append(pb);
     const block = document.createElement('div');
