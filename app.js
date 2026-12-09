@@ -441,16 +441,12 @@ function calc() {
   const now = hours * 60 + breakNow;              // heute: Lernen + Pausen
   const diff = now - total;
   const maxT = Math.max(now, total);
+  const row = (cls, lab, val, sub) => `
+      <div class="cb-row"><span class="cb-lab">${lab}</span><div class="cb-track"><div class="cb-bar cb-${cls}" style="width:${maxT ? val / maxT * 100 : 0}%"></div></div><b class="cb-val cb-${cls}-val">${fmtHM(val)}</b><small class="cb-sub">${sub}</small></div>`;
   $('calc-result').innerHTML = `
-    <div class="calc-big calc-now">🕘 Heute: ${fmtHM(hours * 60)} Lernen <span>+</span> ☕ ${fmtHM(breakNow)} Pause <span>=</span> <b>${fmtHM(now)}</b></div>
-    <div>Wirklich fokussierte Lernzeit: <b>${fmtHM(effective)}</b></div>
-    <div>Mit Pomodoro schaffst du diese fokussierte Zeit in:</div>
-    <div class="calc-big">📚 ${fmtHM(study)} Lernzeit <span>+</span> ☕ ${fmtHM(pause)} Pause <span>=</span> <b>${fmtHM(total)}</b></div>
-    <div class="calc-bars">
-      <div class="cb-row"><span class="cb-lab">Heute</span><div class="cb-track"><div class="cb-bar cb-now" style="width:${maxT ? now / maxT * 100 : 0}%"></div></div><b class="cb-val cb-now-val">${fmtHM(now)}</b></div>
-      <div class="cb-row"><span class="cb-lab">🍅 Pomodoro</span><div class="cb-track"><div class="cb-bar cb-pomo" style="width:${maxT ? total / maxT * 100 : 0}%"></div></div><b class="cb-val cb-pomo-val">${fmtHM(total)}</b></div>
+    <div class="calc-bars">${row('now', 'Heute', now, `${fmtHM(hours * 60)} Lernen + ${fmtHM(breakNow)} Pause`)}${row('pomo', '🍅 Pomodoro', total, `${fmtHM(study)} fokussiert + ${fmtHM(pause)} Pause`)}
     </div>
-    <div class="calc-sum">${diff > 0 ? `Das sind <b>${fmtHM(diff)} weniger</b> als jetzt, Pausen inklusive.` : diff < 0 ? `Das sind ${fmtHM(-diff)} mehr, dafür mit Pausen.` : 'Gleich viel Zeit, dafür mit Pausen.'} Ungefähr ${Math.ceil(study / 25)} Pomodoros à 25 Min oder ${Math.ceil(study / 50)} à 50 Min.</div>`;
+    <div class="calc-sum">${diff > 0 ? `<b>${fmtHM(diff)} weniger</b> pro Tag` : diff < 0 ? `${fmtHM(-diff)} mehr, dafür mit Pausen` : 'Gleich viel Zeit'} · ca. ${Math.ceil(study / 25)} × 25 Min oder ${Math.ceil(study / 50)} × 50 Min</div>`;
 }
 $('calc-hours').oninput = calc;
 $('calc-focus').oninput = calc;
