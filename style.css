@@ -261,30 +261,8 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .modal-box form label { display: block; margin-bottom: 12px; font-size: .9rem; color: var(--muted); }
 .modal-box > button.link { display: block; margin: 10px auto 0; }
 
-/* Pomodoro-Rechner */
-.why .why-title { margin-bottom: 2px; }
-.why .why-sub { margin: 0 0 10px; font-size: .95rem; font-weight: 600; color: var(--red-dark); }
-.calc { background: #fbf1ec; border-radius: 14px; padding: 14px 16px; }
-.calc-inputs { display: grid; grid-template-columns: auto auto 1fr; gap: 10px 22px; margin-bottom: 12px; }
-.calc-f { font-size: .88rem; font-weight: 600; }
-.calc-f small { font-weight: 400; color: var(--muted); }
-.calc-in { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 400; }
-.calc-in input[type=number] { width: 64px; padding: 6px 8px; border: 1px solid #e5d3cb; border-radius: 10px; font: inherit; }
-.calc-in input[type=range] { flex: 1; max-width: 300px; accent-color: var(--red); }
-.calc-in b { min-width: 44px; color: var(--red-dark); }
-.calc-result { background: #fff; border-radius: 12px; padding: 12px 14px; }
-.calc-bars { display: grid; gap: 6px; margin-bottom: 8px; }
-.cb-row { display: grid; grid-template-columns: 100px 1fr 100px; align-items: center; column-gap: 10px; }
-.cb-lab { font-size: .9rem; font-weight: 600; }
-.cb-track { background: #f3e7e1; border-radius: 8px; height: 20px; overflow: hidden; }
-.cb-bar { height: 100%; border-radius: 8px; transition: width .3s; }
-.cb-now { background: #9a9a9a; }
-.cb-pomo { background: var(--red); }
-.cb-val { font-size: 1.05rem; white-space: nowrap; }
-.cb-now-val { color: #3d3d3d; }
-.cb-pomo-val { color: var(--red-dark); }
-.cb-sub { grid-column: 2 / 4; font-size: .78rem; color: var(--muted); margin-top: 1px; }
-.calc-sum { font-size: .92rem; color: var(--muted); }
-.calc-sum b { color: var(--green); font-size: 1rem; }
-@media (max-width: 640px) { .calc-inputs { grid-template-columns: 1fr 1fr; } .calc-f-wide { grid-column: 1 / -1; } .cb-row { grid-template-columns: 82px 1fr 84px; } }
-.calc-note { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+/* Abzeichen 20/50/100 Tomaten */
+.lvl { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 700; line-height: 1.5; vertical-align: middle; white-space: nowrap; border: 1px solid transparent; }
+.lvl-bronze { background: linear-gradient(135deg, #f3d3b3, #d9a273); color: #6b3d14; border-color: #c88b57; }
+.lvl-silver { background: linear-gradient(135deg, #f4f6f8, #c9cfd6); color: #434b55; border-color: #aab2bc; }
+.lvl-gold { background: linear-gradient(135deg, #fff1b8, #f2c94c); color: #7a5600; border-color: #d9a91f; }

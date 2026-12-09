@@ -422,38 +422,19 @@ async function loadWeek() {
 $('wk-prev').onclick = () => { weekOffset -= 1; loadWeek(); };
 $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek(); } };
 
-// ---------- Pomodoro-Rechner ----------
-const POMO_FOCUS = 1; // in der Pomodoro-Lernzeit voll fokussiert
-const fmtHM = (min) => {
-  const m = Math.round(min);
-  const h = Math.floor(m / 60), r = m % 60;
-  return h ? `${h} h${r ? ' ' + r + ' min' : ''}` : `${r} min`;
-};
-function calc() {
-  const hours = Math.max(0, Number($('calc-hours').value) || 0);
-  const breakNow = Math.max(0, Number($('calc-pause').value) || 0) * 60;
-  const focus = Number($('calc-focus').value) / 100;
-  $('calc-focus-val').textContent = `${Math.round(focus * 100)} %`;
-  const effective = hours * 60 * focus;            // wirklich fokussierte Minuten
-  const study = effective / POMO_FOCUS;            // nötige Pomodoro-Lernzeit
-  const pause = study / 5;                         // 1 min Pause pro 5 min Lernen
-  const total = study + pause;
-  const now = hours * 60 + breakNow;              // heute: Lernen + Pausen
-  const diff = now - total;
-  const maxT = Math.max(now, total);
-  const row = (cls, lab, val, sub) => `
-      <div class="cb-row"><span class="cb-lab">${lab}</span><div class="cb-track"><div class="cb-bar cb-${cls}" style="width:${maxT ? val / maxT * 100 : 0}%"></div></div><b class="cb-val cb-${cls}-val">${fmtHM(val)}</b><small class="cb-sub">${sub}</small></div>`;
-  $('calc-result').innerHTML = `
-    <div class="calc-bars">${row('now', 'Heute', now, `${fmtHM(hours * 60)} Lernen + ${fmtHM(breakNow)} Pause`)}${row('pomo', '🍅 Pomodoro', total, `${fmtHM(study)} fokussiert + ${fmtHM(pause)} Pause`)}
-    </div>
-    <div class="calc-sum">${diff > 0 ? `<b>${fmtHM(diff)} weniger</b> pro Tag` : diff < 0 ? `${fmtHM(-diff)} mehr, dafür mit Pausen` : 'Gleich viel Zeit'} · ca. ${Math.ceil(study / 25)} × 25 Min oder ${Math.ceil(study / 50)} × 50 Min</div>`;
-}
-$('calc-hours').oninput = calc;
-$('calc-focus').oninput = calc;
-$('calc-pause').oninput = calc;
-calc();
-
 // ---------- Scoreboard ----------
+// Abzeichen für gesammelte Tomaten (gesamt): Bronze ab 20, Silber ab 50, Gold ab 100
+function levelBadge(total) {
+  const t = Number(total) || 0;
+  const lv = t >= 100 ? ['gold', '100+', 'Gold'] : t >= 50 ? ['silver', '50+', 'Silber'] : t >= 20 ? ['bronze', '20+', 'Bronze'] : null;
+  if (!lv) return null;
+  const b = document.createElement('span');
+  b.className = `lvl lvl-${lv[0]}`;
+  b.textContent = `🍅${lv[1]}`;
+  b.title = `${lv[2]}-Abzeichen: ${lv[1]} Tomaten gesammelt`;
+  return b;
+}
+
 async function loadBoard() {
   const period = localStorage.getItem('boardPeriod') || 'all';
   const { data, error } = await sb.rpc('scoreboard', { p_period: period });
@@ -505,6 +486,8 @@ async function loadBoard() {
     const score = document.createElement('div');
     score.className = 'pscore';
     score.textContent = p ? fmtTomatoes(p.tomatoes) : '';
+    const plv = p && levelBadge(p.total);
+    if (plv) name.append(plv);
     who.append(medal, name, score);
     if (pb) who.append(pb);
     const block = document.createElement('div');
@@ -522,7 +505,11 @@ async function loadBoard() {
   if (meIdx >= 0) $('myrank').innerHTML = `Dein Rang: <b>Platz ${meIdx + 1}</b> von ${data.length}`;
   $('myrank').classList.toggle('hidden', meIdx < 0);
   data.forEach((p, i) => {
-    if (p.id === user?.id) $('me').textContent = `${p.username} · ${fmtTomatoes(p.total)}`;
+    if (p.id === user?.id) {
+      $('me').textContent = `${p.username} · ${fmtTomatoes(p.total)}`;
+      const mlv = levelBadge(p.total);
+      if (mlv) $('me').append(' ', mlv);
+    }
     if (i < 3) return; // die ersten drei stehen auf dem Podest
     if (i >= TOP && i !== meIdx) return;
     if (i >= TOP && i === meIdx) {
@@ -538,6 +525,8 @@ async function loadBoard() {
     rank.className = 'rank';
     rank.textContent = `${i + 1}.`;
     name.append(rank, document.createTextNode(p.username));
+    const blv = levelBadge(p.total);
+    if (blv) name.append(blv);
     const lb = badge(p.username);
     if (lb) name.append(lb);
     const score = document.createElement('span');
