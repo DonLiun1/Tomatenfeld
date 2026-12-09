@@ -423,7 +423,7 @@ $('wk-prev').onclick = () => { weekOffset -= 1; loadWeek(); };
 $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek(); } };
 
 // ---------- Pomodoro-Rechner ----------
-const POMO_FOCUS = 0.9; // Annahme: 90 % Fokus während einer Pomodoro-Lernzeit
+const POMO_FOCUS = 1; // in der Pomodoro-Lernzeit voll fokussiert
 const fmtHM = (min) => {
   const m = Math.round(min);
   const h = Math.floor(m / 60), r = m % 60;
