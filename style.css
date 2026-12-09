@@ -260,3 +260,20 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .modal-box p { color: var(--muted); font-size: .9rem; line-height: 1.45; margin: 0 0 14px; }
 .modal-box form label { display: block; margin-bottom: 12px; font-size: .9rem; color: var(--muted); }
 .modal-box > button.link { display: block; margin: 10px auto 0; }
+
+/* Pomodoro-Rechner */
+.why .why-short { margin: 0 0 16px; }
+.calc { background: #fbf1ec; border-radius: 14px; padding: 16px 18px; }
+.calc h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.calc-row { display: block; margin-bottom: 14px; font-size: .92rem; }
+.calc-in { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.calc-in input[type=number] { width: 80px; padding: 8px 10px; border: 1px solid #e5d3cb; border-radius: 10px; font: inherit; }
+.calc-in input[type=range] { flex: 1; max-width: 320px; accent-color: var(--red); }
+.calc-in b { min-width: 48px; color: var(--red-dark); }
+.calc-result { background: #fff; border-radius: 12px; padding: 14px 16px; line-height: 1.6; }
+.calc-big { font-size: 1.15rem; margin: 6px 0; }
+.calc-big span { color: var(--muted); margin: 0 4px; }
+.calc-big b { color: var(--red-dark); }
+.calc-sum { color: var(--muted); font-size: .9rem; }
+.calc-sum b { color: var(--green); }
+.calc-note { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
