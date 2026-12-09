@@ -242,3 +242,5 @@ button.link {
 .note .note-actions button.primary { width: auto; }
 .note .note-actions button.link { margin: 0; }
 .note .note-msg { font-size: .9rem; color: var(--muted); }
+
+.scoreboard .poll-side { width: auto; margin-top: 10px; }
