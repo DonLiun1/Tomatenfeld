@@ -276,6 +276,17 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .calc-big { font-size: 1.15rem; margin: 6px 0; }
 .calc-big span { color: var(--muted); margin: 0 4px; }
 .calc-big b { color: var(--red-dark); }
+.calc-now b { color: #3d3d3d; }
+.calc-bars { margin: 12px 0 10px; display: grid; gap: 8px; }
+.cb-row { display: grid; grid-template-columns: 110px 1fr 110px; align-items: center; gap: 10px; }
+.cb-lab { font-size: .9rem; color: var(--muted); }
+.cb-track { background: #f3e7e1; border-radius: 8px; height: 22px; overflow: hidden; }
+.cb-bar { height: 100%; border-radius: 8px; transition: width .3s; }
+.cb-now { background: #9a9a9a; }
+.cb-pomo { background: var(--red); }
+.cb-val { font-size: 1.1rem; white-space: nowrap; }
+.cb-now-val { color: #3d3d3d; }
+.cb-pomo-val { color: var(--red-dark); }
 .calc-sum { color: var(--muted); font-size: .9rem; }
 .calc-sum b { color: var(--green); }
 .calc-note { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
