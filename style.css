@@ -244,3 +244,6 @@ button.link {
 .note .note-msg { font-size: .9rem; color: var(--muted); }
 
 .scoreboard .poll-side { width: auto; margin-top: 10px; }
+
+.myrank { margin: 12px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff0eb; text-align: center; font-size: .9rem; }
+.myrank b { color: var(--red-dark); }

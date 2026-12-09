@@ -423,6 +423,9 @@ async function loadBoard() {
   });
   const TOP = 10; // nur die Top 10 anzeigen, eigener Rang darunter
   const meIdx = data.findIndex((p) => p.id === user?.id);
+  // eigener Rang: "Platz 7 von 34"
+  if (meIdx >= 0) $('myrank').innerHTML = `Dein Rang: <b>Platz ${meIdx + 1}</b> von ${data.length}`;
+  $('myrank').classList.toggle('hidden', meIdx < 0);
   data.forEach((p, i) => {
     if (p.id === user?.id) $('me').textContent = `${p.username} · ${fmtTomatoes(p.total)}`;
     if (i < 3) return; // die ersten drei stehen auf dem Podest
