@@ -431,21 +431,25 @@ const fmtHM = (min) => {
 };
 function calc() {
   const hours = Math.max(0, Number($('calc-hours').value) || 0);
+  const breakNow = Math.max(0, Number($('calc-pause').value) || 0) * 60;
   const focus = Number($('calc-focus').value) / 100;
   $('calc-focus-val').textContent = `${Math.round(focus * 100)} %`;
   const effective = hours * 60 * focus;            // wirklich fokussierte Minuten
   const study = effective / POMO_FOCUS;            // nötige Pomodoro-Lernzeit
   const pause = study / 5;                         // 1 min Pause pro 5 min Lernen
   const total = study + pause;
-  const diff = hours * 60 - total;
+  const now = hours * 60 + breakNow;              // heute: Lernen + Pausen
+  const diff = now - total;
   $('calc-result').innerHTML = `
-    <div>Davon wirklich fokussiert: <b>${fmtHM(effective)}</b></div>
-    <div>Mit Pomodoro brauchst du dafür:</div>
+    <div>Heute: ${fmtHM(hours * 60)} Lernen + ${fmtHM(breakNow)} Pause = <b>${fmtHM(now)}</b></div>
+    <div>Wirklich fokussierte Lernzeit: <b>${fmtHM(effective)}</b></div>
+    <div>Mit Pomodoro schaffst du diese fokussierte Zeit in:</div>
     <div class="calc-big">📚 ${fmtHM(study)} Lernzeit <span>+</span> ☕ ${fmtHM(pause)} Pause <span>=</span> <b>${fmtHM(total)}</b></div>
-    <div class="calc-sum">${diff > 0 ? `Das sind <b>${fmtHM(diff)} weniger</b> in der Bibliothek als jetzt, Pausen inklusive.` : diff < 0 ? `Das sind ${fmtHM(-diff)} mehr, dafür mit Pausen.` : 'Gleich viel Zeit, dafür mit Pausen.'} Ungefähr ${Math.ceil(study / 25)} Pomodoros à 25 Min oder ${Math.ceil(study / 50)} à 50 Min.</div>`;
+    <div class="calc-sum">${diff > 0 ? `Das sind <b>${fmtHM(diff)} weniger</b> als jetzt, Pausen inklusive.` : diff < 0 ? `Das sind ${fmtHM(-diff)} mehr, dafür mit Pausen.` : 'Gleich viel Zeit, dafür mit Pausen.'} Ungefähr ${Math.ceil(study / 25)} Pomodoros à 25 Min oder ${Math.ceil(study / 50)} à 50 Min.</div>`;
 }
 $('calc-hours').oninput = calc;
 $('calc-focus').oninput = calc;
+$('calc-pause').oninput = calc;
 calc();
 
 // ---------- Scoreboard ----------
