@@ -262,6 +262,8 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .modal-box > button.link { display: block; margin: 10px auto 0; }
 
 /* Pomodoro-Rechner */
+.why .why-title { margin-bottom: 2px; }
+.why .why-sub { margin: 0 0 10px; font-size: .95rem; font-weight: 600; color: var(--red-dark); }
 .why .why-short { margin: 0 0 16px; }
 .calc { background: #fbf1ec; border-radius: 14px; padding: 16px 18px; }
 .calc h3 { margin: 0 0 12px; font-size: 1.05rem; }
