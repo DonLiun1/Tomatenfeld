@@ -442,7 +442,7 @@ function calc() {
     <div>Davon wirklich fokussiert: <b>${fmtHM(effective)}</b></div>
     <div>Mit Pomodoro brauchst du dafür:</div>
     <div class="calc-big">📚 ${fmtHM(study)} Lernzeit <span>+</span> ☕ ${fmtHM(pause)} Pause <span>=</span> <b>${fmtHM(total)}</b></div>
-    <div class="calc-sum">${diff > 0 ? `Das sind <b>${fmtHM(diff)} weniger</b> in der Bib als jetzt, Pausen inklusive.` : diff < 0 ? `Das sind ${fmtHM(-diff)} mehr, dafür mit Pausen.` : 'Gleich viel Zeit, dafür mit Pausen.'} Ungefähr ${Math.ceil(study / 25)} Pomodoros à 25 Min oder ${Math.ceil(study / 50)} à 50 Min.</div>`;
+    <div class="calc-sum">${diff > 0 ? `Das sind <b>${fmtHM(diff)} weniger</b> in der Bibliothek als jetzt, Pausen inklusive.` : diff < 0 ? `Das sind ${fmtHM(-diff)} mehr, dafür mit Pausen.` : 'Gleich viel Zeit, dafür mit Pausen.'} Ungefähr ${Math.ceil(study / 25)} Pomodoros à 25 Min oder ${Math.ceil(study / 50)} à 50 Min.</div>`;
 }
 $('calc-hours').oninput = calc;
 $('calc-focus').oninput = calc;
