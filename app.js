@@ -424,15 +424,15 @@ $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek()
 
 // ---------- Scoreboard ----------
 // Abzeichen für gesammelte Tomaten (gesamt): Bronze ab 20, Silber ab 50, Gold ab 100
-function levelBadge(total) {
+// Name mit Rahmen: Bronze ab 20, Silber ab 50, Gold ab 100 Tomaten
+function framedName(username, total) {
   const t = Number(total) || 0;
-  const lv = t >= 100 ? ['gold', '100+', 'Gold'] : t >= 50 ? ['silver', '50+', 'Silber'] : t >= 20 ? ['bronze', '20+', 'Bronze'] : null;
-  if (!lv) return null;
-  const b = document.createElement('span');
-  b.className = `lvl lvl-${lv[0]}`;
-  b.textContent = `🍅${lv[1]}`;
-  b.title = `${lv[2]}-Abzeichen: ${lv[1]} Tomaten gesammelt`;
-  return b;
+  const lv = t >= 100 ? ['gold', 100, 'Gold'] : t >= 50 ? ['silver', 50, 'Silber'] : t >= 20 ? ['bronze', 20, 'Bronze'] : null;
+  const s = document.createElement('span');
+  s.className = 'uname' + (lv ? ` lvf lvf-${lv[0]}` : '');
+  s.textContent = username;
+  if (lv) s.title = `${lv[2]}-Rahmen: über ${lv[1]} Tomaten gesammelt`;
+  return s;
 }
 
 async function loadBoard() {
@@ -481,13 +481,11 @@ async function loadBoard() {
     medal.textContent = p ? (i === 0 ? '👑' : medals[i]) : '';
     const name = document.createElement('div');
     name.className = 'pname';
-    name.textContent = p ? p.username : '–';
+    if (p) name.append(framedName(p.username, p.total)); else name.textContent = '–';
     const pb = p && badge(p.username);
     const score = document.createElement('div');
     score.className = 'pscore';
     score.textContent = p ? fmtTomatoes(p.tomatoes) : '';
-    const plv = p && levelBadge(p.total);
-    if (plv) score.append(plv);
     who.append(medal, name, score);
     if (pb) who.append(pb);
     const block = document.createElement('div');
@@ -506,9 +504,8 @@ async function loadBoard() {
   $('myrank').classList.toggle('hidden', meIdx < 0);
   data.forEach((p, i) => {
     if (p.id === user?.id) {
-      $('me').textContent = `${p.username} · ${fmtTomatoes(p.total)}`;
-      const mlv = levelBadge(p.total);
-      if (mlv) $('me').append(' ', mlv);
+      $('me').textContent = '';
+      $('me').append(framedName(p.username, p.total), ` · ${fmtTomatoes(p.total)}`);
     }
     if (i < 3) return; // die ersten drei stehen auf dem Podest
     if (i >= TOP && i !== meIdx) return;
@@ -524,9 +521,7 @@ async function loadBoard() {
     const rank = document.createElement('span');
     rank.className = 'rank';
     rank.textContent = `${i + 1}.`;
-    name.append(rank, document.createTextNode(p.username));
-    const blv = levelBadge(p.total);
-    if (blv) name.append(blv);
+    name.append(rank, framedName(p.username, p.total));
     const lb = badge(p.username);
     if (lb) name.append(lb);
     const score = document.createElement('span');
