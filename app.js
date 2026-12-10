@@ -451,7 +451,7 @@ async function loadHours() {
   const step = (t) => {
     const k = Math.min(1, (t - t0) / dur);
     const v = Math.round(start + (target - start) * (1 - Math.pow(1 - k, 3)));
-    el.innerHTML = `⏱️ Seit dem Start am 7. Dezember haben alle zusammen <b>${v.toLocaleString('de-CH')} Stunden</b> gelernt`;
+    el.innerHTML = `⏱️ Gesamte Lernzeit von allen: <b>${v.toLocaleString('de-CH')} h</b>`;
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
