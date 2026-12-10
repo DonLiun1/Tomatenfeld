@@ -435,8 +435,6 @@ function framedName(username, total) {
   return s;
 }
 
-let boardExpanded = false; // ganze Rangliste ausgeklappt?
-
 // Live-Zähler oben: gemeinsam gelernte Stunden seit dem Start (50/10 = 1 h, 25/5 = 0,5 h)
 async function loadHours() {
   const { data, error } = await sb.rpc('total_hours');
@@ -520,7 +518,7 @@ async function loadBoard() {
     col.append(who, block);
     podium.append(col);
   });
-  const TOP = boardExpanded ? Infinity : 10; // nur die Top 10 anzeigen (oder alle), eigener Rang darunter
+  const TOP = 10; // nur die Top 10 anzeigen, eigener Rang darunter
   const meIdx = data.findIndex((p) => p.id === user?.id);
   // eigener Rang: "Platz 7 von 34"
   if (meIdx >= 0) $('myrank').innerHTML = `Dein Rang: <b>Platz ${meIdx + 1}</b> von ${data.length}`;
@@ -553,18 +551,6 @@ async function loadBoard() {
     li.append(name, score);
     board.append(li);
   });
-  // Knopf: ganze Rangliste auf- und zuklappen
-  let more = $('board-more');
-  if (!more) {
-    more = document.createElement('button');
-    more.id = 'board-more';
-    more.type = 'button';
-    more.className = 'board-more';
-    more.addEventListener('click', () => { boardExpanded = !boardExpanded; loadBoard(); });
-    board.after(more);
-  }
-  more.textContent = boardExpanded ? '▴ Nur Top 10 anzeigen' : `▾ Ganze Rangliste anzeigen (${data.length})`;
-  more.classList.toggle('hidden', data.length <= 10);
 }
 
 // ---------- Timer ----------
