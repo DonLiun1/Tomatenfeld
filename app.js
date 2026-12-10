@@ -437,7 +437,28 @@ function framedName(username, total) {
 
 let boardExpanded = false; // ganze Rangliste ausgeklappt?
 
+// Live-Zähler oben: gemeinsam gelernte Stunden seit dem Start (50/10 = 1 h, 25/5 = 0,5 h)
+async function loadHours() {
+  const { data, error } = await sb.rpc('total_hours');
+  if (error || data == null) return;
+  const el = $('hours-total');
+  const target = Math.floor(Number(data));
+  const start = Number(el.dataset.v || 0);
+  el.dataset.v = String(target);
+  el.classList.remove('hidden');
+  const t0 = performance.now();
+  const dur = start ? 800 : 1500;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur);
+    const v = Math.round(start + (target - start) * (1 - Math.pow(1 - k, 3)));
+    el.innerHTML = `⏱️ Seit dem Start am 7. Dezember haben alle zusammen <b>${v.toLocaleString('de-CH')} Stunden</b> gelernt`;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 async function loadBoard() {
+  loadHours();
   const period = localStorage.getItem('boardPeriod') || 'all';
   const { data, error } = await sb.rpc('scoreboard', { p_period: period });
   if (error) return;
@@ -725,4 +746,5 @@ updateNotifyHint();
 
 // Start
 const { data: { session } } = await sb.auth.getSession();
+loadHours();
 if (!session) show('auth');

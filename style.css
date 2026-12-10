@@ -271,6 +271,10 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .kitty figcaption { font-size: .68rem; color: var(--muted); margin-top: 3px; }
 .kitty a { color: inherit; }
 
+/* Live-Zähler oben: gemeinsam gelernte Stunden */
+.hours-total { max-width: 1000px; margin: -4px auto 4px; padding: 0 16px; text-align: center; font-size: .95rem; color: var(--muted); }
+.hours-total b { color: var(--red-dark); font-size: 1.1rem; }
+
 /* Knopf unter der Rangliste: ganze Liste auf- und zuklappen */
 .board-more { display: block; width: 100%; margin: 8px 0 0; padding: 6px 10px; border: 1px dashed #e6c9c0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: .88rem; cursor: pointer; }
 .board-more:hover { background: #fff0eb; color: var(--red-dark); }
