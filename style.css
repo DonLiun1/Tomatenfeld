@@ -266,4 +266,7 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .lvf-bronze { border-color: #c47a3a; background: #fbeee2; box-shadow: 0 0 0 1px #f1d2b5 inset; }
 .lvf-silver { border-color: #9aa3ae; background: #f2f4f6; box-shadow: 0 0 0 1px #dde2e7 inset; }
 .lvf-gold { border-color: #d9a514; background: #fff6d2; box-shadow: 0 0 6px rgba(217,165,20,.55); }
-.cheer { margin: 12px auto 0; max-width: 1100px; padding: 10px 16px; border-radius: 14px; background: linear-gradient(90deg, #e0452b, #f07b3f); color: #fff; font-weight: 700; text-align: center; font-size: 1.02rem; box-shadow: 0 2px 8px rgba(224,69,43,.25); }
+.kitty { margin: 12px auto 0; text-align: center; }
+.kitty img { width: 250px; height: auto; border-radius: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.15); display: block; margin: 0 auto; }
+.kitty figcaption { font-size: .68rem; color: var(--muted); margin-top: 3px; }
+.kitty a { color: inherit; }
