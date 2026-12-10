@@ -270,3 +270,7 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .kitty img { width: 250px; height: auto; border-radius: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.15); display: block; margin: 0 auto; }
 .kitty figcaption { font-size: .68rem; color: var(--muted); margin-top: 3px; }
 .kitty a { color: inherit; }
+
+/* Knopf unter der Rangliste: ganze Liste auf- und zuklappen */
+.board-more { display: block; width: 100%; margin: 8px 0 0; padding: 6px 10px; border: 1px dashed #e6c9c0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: .88rem; cursor: pointer; }
+.board-more:hover { background: #fff0eb; color: var(--red-dark); }
