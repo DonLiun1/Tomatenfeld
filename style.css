@@ -336,17 +336,11 @@ html.dark .flame { color: #fb923c; }
 .st-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.4; }
 .st-text b { font-size: 1.12rem; }
 .st-text > span { font-size: .93rem; opacity: .95; }
-.st-rainbow {
-  font-weight: 700; background: linear-gradient(90deg, #fff59d, #a7ffeb, #b3e5fc, #f8bbd0, #fff59d);
-  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: st-rainbow 4s linear infinite;
-}
-@keyframes st-rainbow { to { background-position: 300% 0; } }
 .st-close {
   position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; border: none; border-radius: 50%;
   background: rgba(255,255,255,.18); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer;
 }
 .st-close:hover { background: rgba(255,255,255,.32); }
 @media (max-width: 600px) { .st-inner { flex-direction: column; align-items: flex-start; gap: 8px; } }
-@media (prefers-reduced-motion: reduce) { .st-inner, .st-badge, .st-rainbow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .st-inner, .st-badge { animation: none; } }
 html.dark .st-inner { background: linear-gradient(120deg, #8f2a18, #a8431c 55%, #a86a12); background-size: 200% 200%; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
