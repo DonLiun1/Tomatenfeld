@@ -275,6 +275,10 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .hours-total { margin: -4px 0 12px; padding: 6px 10px; border-radius: 10px; background: #fff0eb; text-align: center; font-size: .88rem; color: var(--muted); }
 .hours-total b { color: var(--red-dark); font-size: 1rem; }
 
+/* Legende Namensrahmen unter der Rangliste */
+.frame-legend { margin: 10px 0 0; font-size: .78rem; color: var(--muted); text-align: center; line-height: 1.9; }
+.frame-legend .lvf { font-size: .74rem; padding: 0 6px; color: var(--text); }
+
 /* ---------- Dark Mode (Schalter 🌙/☀️ oben rechts, Klasse .dark auf <html>) ---------- */
 .theme-toggle { padding: 2px 4px; white-space: nowrap; }
 html.dark { --bg: #17120f; --card: #241c18; --text: #f2e8e3; --muted: #a8968d; --red-dark: #ff8466; color-scheme: dark; }
