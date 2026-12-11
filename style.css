@@ -261,11 +261,6 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .modal-box form label { display: block; margin-bottom: 12px; font-size: .9rem; color: var(--muted); }
 .modal-box > button.link { display: block; margin: 10px auto 0; }
 
-/* Abzeichen 20/50/100 Tomaten */
-.lvf { display: inline-block; padding: 0 7px; border-radius: 8px; border: 2px solid; line-height: 1.35; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
-.lvf-bronze { border-color: #c47a3a; background: #fbeee2; box-shadow: 0 0 0 1px #f1d2b5 inset; }
-.lvf-silver { border-color: #9aa3ae; background: #f2f4f6; box-shadow: 0 0 0 1px #dde2e7 inset; }
-.lvf-gold { border-color: #d9a514; background: #fff6d2; box-shadow: 0 0 6px rgba(217,165,20,.55); }
 .kitty { margin: 12px auto 0; text-align: center; }
 .kitty img { width: 250px; height: auto; border-radius: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.15); display: block; margin: 0 auto; }
 .kitty figcaption { font-size: .68rem; color: var(--muted); margin-top: 3px; }
@@ -275,9 +270,6 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 .hours-total { margin: -4px 0 12px; padding: 6px 10px; border-radius: 10px; background: #fff0eb; text-align: center; font-size: .88rem; color: var(--muted); }
 .hours-total b { color: var(--red-dark); font-size: 1rem; }
 
-/* Legende Namensrahmen unter der Rangliste */
-.frame-legend { margin: 10px 0 0; font-size: .78rem; color: var(--muted); text-align: center; line-height: 1.9; }
-.frame-legend .lvf { font-size: .74rem; padding: 0 6px; color: var(--text); }
 
 /* ---------- Dark Mode (Schalter 🌙/☀️ oben rechts, Klasse .dark auf <html>) ---------- */
 .theme-toggle { padding: 2px 4px; white-space: nowrap; }
@@ -300,8 +292,5 @@ html.dark .hours-total { color: var(--muted); }
 html.dark .poll, html.dark .winner-frame, html.dark .guest-row { border-color: #43352f; }
 html.dark .bar.zero .fill { background: #43352f; }
 html.dark .step.gold .pname { color: #f5c542; }
-html.dark .lvf-bronze { background: #3b2818; box-shadow: 0 0 0 1px #5c3d22 inset; }
-html.dark .lvf-silver { background: #2c3035; box-shadow: 0 0 0 1px #474d55 inset; }
-html.dark .lvf-gold { background: #3d3210; }
 html.dark .modal { background: rgba(0,0,0,.6); }
 html.dark button.primary:disabled { background: #4a3b34; }

@@ -423,15 +423,11 @@ $('wk-prev').onclick = () => { weekOffset -= 1; loadWeek(); };
 $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek(); } };
 
 // ---------- Scoreboard ----------
-// Abzeichen für gesammelte Tomaten (gesamt): Bronze ab 20, Silber ab 50, Gold ab 100
-// Name mit Rahmen: Bronze ab 20, Silber ab 50, Gold ab 100 Tomaten
+// Name im Scoreboard (Namensrahmen am 11.12. wieder entfernt)
 function framedName(username, total) {
-  const t = Number(total) || 0;
-  const lv = t >= 100 ? ['gold', 100, 'Gold'] : t >= 50 ? ['silver', 50, 'Silber'] : t >= 20 ? ['bronze', 20, 'Bronze'] : null;
   const s = document.createElement('span');
-  s.className = 'uname' + (lv ? ` lvf lvf-${lv[0]}` : '');
+  s.className = 'uname';
   s.textContent = username;
-  if (lv) s.title = `${lv[2]}-Rahmen: über ${lv[1]} Tomaten gesammelt`;
   return s;
 }
 
