@@ -12,7 +12,7 @@
   <header>
     <h1>🍅 Pomodoro <small class="byline">by UZH Psychology Students</small></h1>
     <div class="topright">
-      <button id="theme-toggle" class="link theme-toggle" type="button">🌙</button>
+      <button id="theme-toggle" class="link theme-toggle" type="button">Dark Mode 🌙</button>
       <div id="userbox" class="hidden">
         <span id="me"></span>
         <button id="signup-open" class="link strong hidden">Konto erstellen</button>
@@ -27,7 +27,7 @@
       const b = document.getElementById('theme-toggle');
       const show = () => {
         const d = document.documentElement.classList.contains('dark');
-        b.textContent = d ? '☀️' : '🌙';
+        b.textContent = d ? 'Dark Mode ☀️' : 'Dark Mode 🌙';
         b.title = d ? 'Helles Design' : 'Dunkles Design';
       };
       show();
