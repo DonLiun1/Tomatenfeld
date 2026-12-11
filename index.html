@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pomodoro · by UZH Psychology Students</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>" />
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <h1>🍅 Pomodoro <small class="byline">by UZH Psychology Students</small></h1>
     <div class="topright">
+      <button id="theme-toggle" class="link theme-toggle" type="button">🌙</button>
       <div id="userbox" class="hidden">
         <span id="me"></span>
         <button id="signup-open" class="link strong hidden">Konto erstellen</button>
@@ -19,6 +21,23 @@
       </div>
     </div>
   </header>
+  <script>
+    // Dark Mode: Schalter oben rechts, Wahl wird im Browser gespeichert
+    (function () {
+      const b = document.getElementById('theme-toggle');
+      const show = () => {
+        const d = document.documentElement.classList.contains('dark');
+        b.textContent = d ? '☀️' : '🌙';
+        b.title = d ? 'Helles Design' : 'Dunkles Design';
+      };
+      show();
+      b.onclick = () => {
+        const d = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('theme', d ? 'dark' : 'light'); } catch (e) {}
+        show();
+      };
+    })();
+  </script>
 
   <!-- Login / Registrierung -->
   <main id="auth-view" class="hidden">

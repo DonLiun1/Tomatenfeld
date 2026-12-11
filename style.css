@@ -274,3 +274,30 @@ button.link.strong { color: var(--red-dark); font-weight: 600; }
 /* Live-Zähler oben: gemeinsam gelernte Stunden */
 .hours-total { margin: -4px 0 12px; padding: 6px 10px; border-radius: 10px; background: #fff0eb; text-align: center; font-size: .88rem; color: var(--muted); }
 .hours-total b { color: var(--red-dark); font-size: 1rem; }
+
+/* ---------- Dark Mode (Schalter 🌙/☀️ oben rechts, Klasse .dark auf <html>) ---------- */
+.theme-toggle { font-size: 1.1rem; padding: 2px 4px; }
+html.dark { --bg: #17120f; --card: #241c18; --text: #f2e8e3; --muted: #a8968d; --red-dark: #ff8466; color-scheme: dark; }
+html.dark .card { box-shadow: 0 4px 20px rgba(0,0,0,.4); }
+html.dark .tab { background: #322722; }
+html.dark .tab.active { background: var(--red); }
+html.dark input[type=text], html.dark input[type=email], html.dark input[type=password], html.dark textarea { background: #1b1512; color: var(--text); border-color: #43352f; }
+html.dark .mode span { border-color: #43352f; }
+html.dark .mode input:checked + span { background: #3a221b; border-color: var(--red); }
+html.dark .track { stroke: #3a2e29; }
+html.dark .scoreboard li:nth-child(odd), html.dark .period, html.dark .party, html.dark .stats-nav button { background: #2e2420; }
+html.dark .period button.active, html.dark .poll-btns button, html.dark .small-btn, html.dark .party-code, html.dark #party-members li:nth-child(odd), html.dark .guest-btn { background: #3a2e29; color: var(--text); border-color: #4a3b34; }
+html.dark .poll-btns button.active { background: var(--red); border-color: var(--red); color: #fff; }
+html.dark .hint, html.dark .prize { background: #3a3014; color: #f3d98a; }
+html.dark .hint button.link { color: #f3d98a; }
+html.dark .break-tip, html.dark .status.pause { background: #1f3523; color: #9fd6a7; }
+html.dark .status, html.dark .myrank, html.dark .hours-total { background: #3a221b; color: #ffb39f; }
+html.dark .hours-total { color: var(--muted); }
+html.dark .poll, html.dark .winner-frame, html.dark .guest-row { border-color: #43352f; }
+html.dark .bar.zero .fill { background: #43352f; }
+html.dark .step.gold .pname { color: #f5c542; }
+html.dark .lvf-bronze { background: #3b2818; box-shadow: 0 0 0 1px #5c3d22 inset; }
+html.dark .lvf-silver { background: #2c3035; box-shadow: 0 0 0 1px #474d55 inset; }
+html.dark .lvf-gold { background: #3d3210; }
+html.dark .modal { background: rgba(0,0,0,.6); }
+html.dark button.primary:disabled { background: #4a3b34; }
