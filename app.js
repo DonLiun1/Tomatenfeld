@@ -424,11 +424,22 @@ $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek()
 
 // ---------- Scoreboard ----------
 // Name im Scoreboard (Namensrahmen am 11.12. wieder entfernt)
-function framedName(username, total) {
+// Flamme 🔥: mind. 4 Tomaten an jedem der letzten 3 Tage (RPC fire_streaks), Zahl = Tage in Folge
+let fire = {};
+function framedName(username, total, id) {
   const s = document.createElement('span');
   s.className = 'uname';
   s.textContent = username;
-  return s;
+  const days = fire[id];
+  if (!days) return s;
+  const w = document.createElement('span');
+  w.className = 'onfire';
+  const f = document.createElement('span');
+  f.className = 'flame';
+  f.textContent = `🔥${days}`;
+  f.title = `On fire: ${days} Tage in Folge mit mindestens 4 Tomaten`;
+  w.append(s, f);
+  return w;
 }
 
 // Live-Zähler oben: gemeinsam gelernte Stunden seit dem Start (50/10 = 1 h, 25/5 = 0,5 h)
@@ -454,8 +465,13 @@ async function loadHours() {
 async function loadBoard() {
   loadHours();
   const period = localStorage.getItem('boardPeriod') || 'all';
-  const { data, error } = await sb.rpc('scoreboard', { p_period: period });
+  const [{ data, error }, fs] = await Promise.all([
+    sb.rpc('scoreboard', { p_period: period }),
+    sb.rpc('fire_streaks'),
+  ]);
   if (error) return;
+  fire = {};
+  (fs.data || []).forEach((f) => { fire[f.id] = f.days; });
   // Wer gerade lernt oder Pause macht
   const status = {};
   const fr = await sb.rpc('active_focusers');
@@ -498,7 +514,7 @@ async function loadBoard() {
     medal.textContent = p ? (i === 0 ? '👑' : medals[i]) : '';
     const name = document.createElement('div');
     name.className = 'pname';
-    if (p) name.append(framedName(p.username, p.total)); else name.textContent = '–';
+    if (p) name.append(framedName(p.username, p.total, p.id)); else name.textContent = '–';
     const pb = p && badge(p.username);
     const score = document.createElement('div');
     score.className = 'pscore';
@@ -522,7 +538,7 @@ async function loadBoard() {
   data.forEach((p, i) => {
     if (p.id === user?.id) {
       $('me').textContent = '';
-      $('me').append(framedName(p.username, p.total), ` · ${fmtTomatoes(p.total)}`);
+      $('me').append(framedName(p.username, p.total, p.id), ` · ${fmtTomatoes(p.total)}`);
     }
     if (i < 3) return; // die ersten drei stehen auf dem Podest
     if (i >= TOP && i !== meIdx) return;
@@ -538,7 +554,7 @@ async function loadBoard() {
     const rank = document.createElement('span');
     rank.className = 'rank';
     rank.textContent = `${i + 1}.`;
-    name.append(rank, framedName(p.username, p.total));
+    name.append(rank, framedName(p.username, p.total, p.id));
     const lb = badge(p.username);
     if (lb) name.append(lb);
     const score = document.createElement('span');

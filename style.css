@@ -294,3 +294,25 @@ html.dark .bar.zero .fill { background: #43352f; }
 html.dark .step.gold .pname { color: #f5c542; }
 html.dark .modal { background: rgba(0,0,0,.6); }
 html.dark button.primary:disabled { background: #4a3b34; }
+
+/* ---------- Flamme 🔥 (on fire: 3 Tage in Folge mit mind. 4 Tomaten) ---------- */
+.onfire { display: inline-flex; align-items: center; gap: 3px; }
+.onfire .uname {
+  color: #c2410c;
+  text-shadow: 0 0 6px rgba(249, 115, 22, .45);
+}
+.flame {
+  display: inline-block;
+  font-size: .8em;
+  font-weight: 700;
+  color: #ea580c;
+  transform-origin: 50% 90%;
+  animation: flicker 1.6s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 2px rgba(249,115,22,.6)); }
+  50% { transform: scale(1.12) rotate(2deg); filter: drop-shadow(0 0 6px rgba(250,204,21,.9)); }
+}
+html.dark .onfire .uname { color: #fdba74; text-shadow: 0 0 8px rgba(251, 146, 60, .55); }
+html.dark .flame { color: #fb923c; }
+@media (prefers-reduced-motion: reduce) { .flame { animation: none; } }
