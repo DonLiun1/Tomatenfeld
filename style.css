@@ -316,3 +316,37 @@ html.dark button.primary:disabled { background: #4a3b34; }
 html.dark .onfire .uname { color: #fdba74; text-shadow: 0 0 8px rgba(251, 146, 60, .55); }
 html.dark .flame { color: #fb923c; }
 @media (prefers-reduced-motion: reduce) { .flame { animation: none; } }
+
+/* ---------- Ankündigung Wochenshop (oben, schliessbar) ---------- */
+.shop-teaser { max-width: 1000px; margin: 4px auto 0; padding: 0 16px; }
+.st-inner {
+  position: relative; display: flex; align-items: center; gap: 16px;
+  padding: 16px 48px 16px 20px; border-radius: 18px; color: #fff;
+  background: linear-gradient(120deg, #e0452b, #f0712c 55%, #f5a524);
+  background-size: 200% 200%; animation: st-glow 8s ease-in-out infinite;
+  box-shadow: 0 6px 24px rgba(224, 69, 43, .28);
+}
+@keyframes st-glow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.st-badge {
+  flex: none; padding: 5px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.22);
+  border: 1px solid rgba(255,255,255,.45); animation: st-pulse 2.4s ease-in-out infinite;
+}
+@keyframes st-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.45); } 50% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } }
+.st-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.4; }
+.st-text b { font-size: 1.12rem; }
+.st-text > span { font-size: .93rem; opacity: .95; }
+.st-rainbow {
+  font-weight: 700; background: linear-gradient(90deg, #fff59d, #a7ffeb, #b3e5fc, #f8bbd0, #fff59d);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: st-rainbow 4s linear infinite;
+}
+@keyframes st-rainbow { to { background-position: 300% 0; } }
+.st-close {
+  position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; border: none; border-radius: 50%;
+  background: rgba(255,255,255,.18); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.st-close:hover { background: rgba(255,255,255,.32); }
+@media (max-width: 600px) { .st-inner { flex-direction: column; align-items: flex-start; gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .st-inner, .st-badge, .st-rainbow { animation: none; } }
+html.dark .st-inner { background: linear-gradient(120deg, #8f2a18, #a8431c 55%, #a86a12); background-size: 200% 200%; box-shadow: 0 6px 24px rgba(0,0,0,.45); }

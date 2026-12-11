@@ -39,6 +39,28 @@
     })();
   </script>
 
+  <!-- Ankündigung Wochenshop (statisch, schliessbar) -->
+  <div id="shop-teaser" class="shop-teaser">
+    <div class="st-inner">
+      <span class="st-badge">Coming soon</span>
+      <div class="st-text">
+        <b>🛒 Samstagabend öffnet der Wochenshop</b>
+        <span>Sammle weiter Tomaten: Im Shop kannst du sie ausgeben, zum Beispiel für einen Namen, der im Scoreboard <span class="st-rainbow">auffällt</span>. Dein Platz im Scoreboard bleibt dabei, wie er ist.</span>
+      </div>
+      <button id="shop-teaser-close" class="st-close" type="button" title="Ausblenden" aria-label="Ausblenden">×</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const k = 'shopTeaser1', el = document.getElementById('shop-teaser');
+      try { if (localStorage.getItem(k)) el.classList.add('hidden'); } catch (e) {}
+      document.getElementById('shop-teaser-close').onclick = () => {
+        el.classList.add('hidden');
+        try { localStorage.setItem(k, '1'); } catch (e) {}
+      };
+    })();
+  </script>
+
   <!-- Login / Registrierung -->
   <main id="auth-view" class="hidden">
     <div class="card auth">
