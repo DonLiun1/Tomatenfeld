@@ -424,7 +424,7 @@ $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek()
 
 // ---------- Scoreboard ----------
 // Name im Scoreboard (Namensrahmen am 11.12. wieder entfernt)
-// Flamme 🔥: mind. 4 Tomaten an jedem der letzten 3 Tage (RPC fire_streaks), Zahl = Tage in Folge
+// Flamme 🔥 (on fire): mind. 4 Tomaten an jedem der letzten 3 Tage (RPC fire_streaks), Zahl = Tage in Folge
 let fire = {};
 function framedName(username, total, id) {
   const s = document.createElement('span');
