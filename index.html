@@ -81,6 +81,7 @@
         <button id="auth-submit" type="submit" class="primary">Anmelden</button>
         <p id="auth-msg" class="msg"></p>
       </form>
+      <p class="pv-note">Mit der Anmeldung oder Registrierung gilt unsere <a href="#" class="privacy-link">Datenschutzerklärung</a>.</p>
       <div class="guest-row">
         <span>oder</span>
         <button id="guest" class="guest-btn">👤 Als Gast ausprobieren</button>
@@ -200,6 +201,68 @@
     </section>
   </main>
 
+  <!-- Fusszeile: Datenschutz -->
+  <footer class="site-footer">
+    <button id="privacy-open" class="link" type="button">Datenschutz</button>
+    <span id="delete-sep" class="hidden">·</span>
+    <button id="delete-account" class="link hidden" type="button">Konto löschen</button>
+  </footer>
+
+  <!-- Datenschutzerklärung -->
+  <div id="privacy-modal" class="modal privacy-modal hidden">
+    <div class="card modal-box privacy-box">
+      <button id="privacy-close" class="st-close" type="button" title="Schliessen" aria-label="Schliessen">×</button>
+      <h2>🔒 Datenschutz</h2>
+      <p class="pv-date">Stand: 12. Dezember 2026</p>
+
+      <h3>Wer ist verantwortlich?</h3>
+      <p>Diese Website ist ein privates Projekt von Studierenden der Psychologie an der UZH. Verantwortlich ist:<br>
+      <b>Liun Jucker</b>, <a href="mailto:liunmattia.jucker@uzh.ch">liunmattia.jucker@uzh.ch</a><br>
+      Bei Fragen zum Datenschutz kannst du dich jederzeit dort melden.</p>
+
+      <h3>Welche Daten speichern wir?</h3>
+      <ul>
+        <li><b>Konto:</b> dein Name, deine E-Mail-Adresse und dein Passwort. Das Passwort wird nur verschlüsselt (als bcrypt-Hash) gespeichert, niemand kann es lesen. Als Gast speichern wir weder Name noch E-Mail.</li>
+        <li><b>Lernsessions:</b> wann du eine Session startest und beendest, welchen Modus du wählst und wie viele Tomaten du bekommst.</li>
+        <li><b>Mitmachen:</b> deine Stimme bei Abstimmungen, deine Party-Mitgliedschaft (mit dem Zeitpunkt, wann du zuletzt online warst), Feedback, das du schreibst, und Nachrichten, die wir dir schicken, samt deiner Antwort.</li>
+        <li><b>Technisch:</b> Beim Aufrufen der Seite fallen bei den Anbietern unten kurzzeitig technische Daten wie deine IP-Adresse an. In deinem Browser speichern wir nur, dass du angemeldet bist, und kleine Einstellungen wie den Dark Mode. Wir verwenden keine Werbe- oder Analyse-Cookies und kein Tracking.</li>
+      </ul>
+
+      <h3>Wozu?</h3>
+      <p>Damit der Timer und das Konto funktionieren, damit wir Tomaten zählen, das Scoreboard und die Wochenstatistik anzeigen können und damit wir dein Feedback lesen und beantworten können. Um Schummeln zu verhindern, können wir die Sessions einzelner Konten auf Auffälligkeiten prüfen. Die Ergebnisse veröffentlichen wir nicht. Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.</p>
+
+      <h3>Was sehen andere?</h3>
+      <p>Angemeldete Nutzerinnen und Nutzer sehen im Scoreboard deinen Namen, deine Tomaten, ob du gerade lernst oder Pause machst, und deine Flamme 🔥. Deine E-Mail-Adresse, dein Feedback und deine Abstimmung sieht niemand ausser uns. Wähle als Name am besten keinen vollen Namen, wenn du nicht erkannt werden möchtest.</p>
+
+      <h3>Wo liegen die Daten?</h3>
+      <ul>
+        <li><b>Supabase</b> (Supabase Inc., USA) speichert Konto und Lerndaten. Die Datenbank steht in <b>Zürich, Schweiz</b> (Rechenzentrum von Amazon Web Services).</li>
+        <li><b>Vercel</b> (Vercel Inc., USA) liefert die Website aus. Dabei kann deine IP-Adresse auch auf Servern ausserhalb der Schweiz, z. B. in den USA, verarbeitet werden. Vercel ist nach dem Data Privacy Framework zertifiziert.</li>
+        <li><b>jsDelivr</b> liefert eine Programmbibliothek aus, die die Seite braucht. Dabei sieht jsDelivr deine IP-Adresse.</li>
+      </ul>
+
+      <h3>Wie lange?</h3>
+      <p>So lange, wie dein Konto besteht. Löschst du dein Konto, sind deine Daten sofort weg. Technische Protokolle der Anbieter werden nach deren eigenen Fristen gelöscht.</p>
+
+      <h3>Deine Rechte</h3>
+      <p>Du kannst jederzeit erfahren, welche Daten wir über dich haben, sie berichtigen oder löschen lassen. Den Namen änderst du oben rechts. Dein Konto löschst du selbst mit „Konto löschen“ ganz unten auf der Seite. Für alles andere schreib uns an die Adresse oben. Wenn du findest, dass wir mit deinen Daten nicht richtig umgehen, kannst du dich beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) beschweren.</p>
+
+      <div id="pv-delete-row" class="pv-delete hidden">
+        <button id="delete-account-2" class="danger-btn" type="button">Konto löschen</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const m = document.getElementById('privacy-modal');
+      const open = () => m.classList.remove('hidden');
+      document.getElementById('privacy-open').onclick = open;
+      document.addEventListener('click', (e) => { if (e.target.closest('.privacy-link')) { e.preventDefault(); open(); } });
+      document.getElementById('privacy-close').onclick = () => m.classList.add('hidden');
+      m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); };
+    })();
+  </script>
+
   <!-- Konto erstellen (für Gäste) -->
   <div id="signup-modal" class="modal hidden">
     <div class="card modal-box">
@@ -217,6 +280,7 @@
         </label>
         <button id="su-submit" type="submit" class="primary">Konto erstellen</button>
         <p id="su-msg" class="msg"></p>
+        <p class="pv-note">Es gilt unsere <a href="#" class="privacy-link">Datenschutzerklärung</a>.</p>
       </form>
       <button id="su-later" class="link">Später</button>
     </div>

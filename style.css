@@ -344,3 +344,25 @@ html.dark .flame { color: #fb923c; }
 @media (max-width: 600px) { .st-inner { flex-direction: column; align-items: flex-start; gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .st-inner, .st-badge { animation: none; } }
 html.dark .st-inner { background: linear-gradient(120deg, #8f2a18, #a8431c 55%, #a86a12); background-size: 200% 200%; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+
+/* Datenschutz + Konto löschen */
+.site-footer { text-align: center; padding: 8px 16px 28px; font-size: .85rem; color: #8a7a72; }
+.site-footer button.link { margin: 0 4px; font-size: .85rem; color: #8a7a72; }
+.site-footer #delete-account:hover { color: var(--red-dark); }
+.pv-note { font-size: .8rem; color: #8a7a72; margin: 8px 0 0; }
+.pv-note a { color: inherit; }
+.privacy-modal { z-index: 60; }
+.privacy-box { position: relative; max-width: 620px; max-height: 88vh; overflow-y: auto; text-align: left; }
+.privacy-box h3 { font-size: 1rem; margin: 18px 0 4px; }
+.privacy-box p, .privacy-box li { font-size: .9rem; line-height: 1.45; color: var(--text); }
+.privacy-box ul { padding-left: 20px; margin: 4px 0; }
+.privacy-box li { margin-bottom: 4px; }
+.privacy-box .st-close { position: absolute; top: 10px; right: 12px; background: rgba(0,0,0,.06); color: inherit; }
+.privacy-box .st-close:hover { background: rgba(0,0,0,.12); }
+html.dark .privacy-box .st-close { background: rgba(255,255,255,.1); }
+.privacy-box .pv-date { font-size: .8rem; color: #8a7a72; margin-top: -4px; }
+.pv-delete { margin-top: 20px; padding-top: 14px; border-top: 1px solid #eee2dc; }
+.danger-btn { background: none; border: 1px solid var(--red-dark); color: var(--red-dark); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+.danger-btn:hover { background: var(--red-dark); color: #fff; }
+html.dark .site-footer, html.dark .site-footer button.link, html.dark .pv-note, html.dark .privacy-box .pv-date { color: #a8988f; }
+html.dark .pv-delete { border-top-color: #3a302c; }

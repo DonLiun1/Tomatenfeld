@@ -30,6 +30,7 @@ function show(view) {
   $('auth-view').classList.toggle('hidden', view !== 'auth');
   $('app-view').classList.toggle('hidden', view !== 'app');
   $('userbox').classList.toggle('hidden', view !== 'app');
+  ['delete-account', 'delete-sep', 'pv-delete-row'].forEach((id) => $(id).classList.toggle('hidden', view !== 'app'));
 }
 function msg(id, text, ok = false) {
   $(id).textContent = text || '';
@@ -160,6 +161,19 @@ $('logout').onclick = () => {
   if (isGuest() && !confirm('Als Gast abmelden? Ohne Konto gehen deine Tomaten dabei verloren.')) return;
   sb.auth.signOut();
 };
+
+// ---------- Konto löschen ----------
+async function deleteAccount() {
+  if (!user) return;
+  if (!confirm('Konto wirklich löschen?\n\nDein Name, deine E-Mail, alle Tomaten, Sessions, Abstimmungen und dein Feedback werden sofort und endgültig gelöscht. Das kann man nicht rückgängig machen.')) return;
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) { alert('Löschen hat nicht geklappt: ' + errText(error)); return; }
+  $('privacy-modal').classList.add('hidden');
+  await sb.auth.signOut({ scope: 'local' });
+  setTimeout(() => msg('auth-msg', 'Dein Konto wurde gelöscht.', true), 300);
+}
+$('delete-account').onclick = deleteAccount;
+$('delete-account-2').onclick = deleteAccount;
 
 // ---------- Gast-Modus ----------
 const isGuest = () => !!user?.is_anonymous;
