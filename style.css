@@ -366,3 +366,7 @@ html.dark .privacy-box .st-close { background: rgba(255,255,255,.1); }
 .danger-btn:hover { background: var(--red-dark); color: #fff; }
 html.dark .site-footer, html.dark .site-footer button.link, html.dark .pv-note, html.dark .privacy-box .pv-date { color: #a8988f; }
 html.dark .pv-delete { border-top-color: #3a302c; }
+
+/* Ladeprüfung */
+.load-error { max-width: 440px; margin: 24px auto; text-align: center; }
+.load-error p { margin: 8px 0 12px; }

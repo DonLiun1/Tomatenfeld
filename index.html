@@ -7,6 +7,24 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>" />
   <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    // Ladeprüfung: zeigt nach 9 s einen Hinweis, falls die Seite nicht startet
+    (function () {
+      var errs = [];
+      window.addEventListener('error', function (e) { errs.push(e.message || (e.target && e.target.src ? 'Datei nicht geladen: ' + e.target.src : 'Fehler')); }, true);
+      window.addEventListener('unhandledrejection', function (e) { errs.push(String((e.reason && e.reason.message) || e.reason)); });
+      setTimeout(function () {
+        var a = document.getElementById('auth-view'), b = document.getElementById('app-view');
+        if (!a || !b || !a.classList.contains('hidden') || !b.classList.contains('hidden')) return;
+        var d = document.createElement('div');
+        d.className = 'card load-error';
+        d.innerHTML = '<b>Die Seite lädt gerade nicht richtig.</b><p>Bitte neu laden. Hilft das nicht, kurz VPN oder Inhaltsblocker ausschalten.</p><button class="primary" type="button">Neu laden</button><p class="pv-note"></p>';
+        d.querySelector('button').onclick = function () { location.reload(); };
+        d.querySelector('.pv-note').textContent = errs.slice(0, 3).join(' | ');
+        a.parentNode.insertBefore(d, a);
+      }, 9000);
+    })();
+  </script>
 </head>
 <body>
   <header>
@@ -238,7 +256,6 @@
       <ul>
         <li><b>Supabase</b> (Supabase Inc., USA) speichert Konto und Lerndaten. Die Datenbank steht in <b>Zürich, Schweiz</b> (Rechenzentrum von Amazon Web Services).</li>
         <li><b>Vercel</b> (Vercel Inc., USA) liefert die Website aus. Dabei kann deine IP-Adresse auch auf Servern ausserhalb der Schweiz, z. B. in den USA, verarbeitet werden. Vercel ist nach dem Data Privacy Framework zertifiziert.</li>
-        <li><b>jsDelivr</b> liefert eine Programmbibliothek aus, die die Seite braucht. Dabei sieht jsDelivr deine IP-Adresse.</li>
       </ul>
 
       <h3>Wie lange?</h3>
@@ -286,6 +303,7 @@
     </div>
   </div>
 
+  <script src="supabase.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
