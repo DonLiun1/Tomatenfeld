@@ -367,6 +367,46 @@ html.dark .privacy-box .st-close { background: rgba(255,255,255,.1); }
 html.dark .site-footer, html.dark .site-footer button.link, html.dark .pv-note, html.dark .privacy-box .pv-date { color: #a8988f; }
 html.dark .pv-delete { border-top-color: #3a302c; }
 
-/* Ladeprüfung */
-.load-error { max-width: 440px; margin: 24px auto; text-align: center; }
-.load-error p { margin: 8px 0 12px; }
+/* ---------- Wochenshop + Mein Profil (12.12.) ---------- */
+.st-btn {
+  flex: none; margin-left: auto; padding: 9px 16px; border: none; border-radius: 12px; cursor: pointer;
+  background: #fff; color: var(--red-dark); font: inherit; font-weight: 700;
+}
+.st-btn:hover { background: #fff0eb; }
+@media (max-width: 600px) { .st-btn { margin-left: 0; } }
+.shop-box { position: relative; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+.shop-box h2 { margin-bottom: 2px; }
+.shop-box .st-close { position: absolute; top: 10px; right: 12px; background: rgba(0,0,0,.06); color: inherit; }
+.shop-box .st-close:hover { background: rgba(0,0,0,.12); }
+.modal-box p.shop-sub { margin: 0 0 12px; }
+.shop-wallet {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 16px; margin-bottom: 14px;
+  border-radius: 14px; color: #fff; background: linear-gradient(120deg, #e0452b, #f0712c 55%, #f5a524);
+}
+.shop-wallet b { font-size: 1.35rem; }
+.shop-wallet small { flex-basis: 100%; font-size: .8rem; opacity: .95; }
+.shop-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border: 2px solid #f0dcd3; border-radius: 14px; }
+.shop-item.owned, .shop-item.active { border-color: var(--red); background: #fff0eb; }
+.shop-txt { flex: 1; min-width: 0; }
+.shop-txt b { display: block; }
+.shop-txt small { color: var(--muted); font-size: .85rem; }
+.shop-emoji { width: 44px; text-align: center; font-size: 2rem; flex: none; }
+.shop-item .play { width: 44px; height: 44px; flex: none; border: none; border-radius: 50%; background: #fbf1ec; color: var(--text); font-size: 1rem; cursor: pointer; }
+.shop-item .play:hover { background: #f0dcd3; }
+.shop-buy { flex: none; min-width: 92px; height: 42px; border: none; border-radius: 12px; background: var(--red); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.shop-buy:hover:not(:disabled) { background: var(--red-dark); }
+.shop-buy:disabled { cursor: default; opacity: .6; }
+.shop-buy.done { background: #fbf1ec; color: var(--muted); font-weight: 500; opacity: 1; }
+.shop-buy.alt { background: transparent; color: var(--red-dark); border: 2px solid var(--red); }
+.modal-box p.shop-lbl { margin: 14px 0 6px; font-size: .85rem; }
+.pf-emojis { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-emoji { min-width: 52px; height: 48px; padding: 0 12px; border: 2px solid #f0dcd3; border-radius: 12px; background: #fff; color: var(--text); font: inherit; font-size: 1.5rem; cursor: pointer; }
+.pf-emoji:first-child { font-size: .9rem; }
+.pf-emoji.active { border-color: var(--red); background: #fff0eb; }
+.nemoji { font-size: .95em; }
+html.dark .st-btn { background: #241c18; color: #ffb39f; }
+html.dark .shop-box .st-close { background: rgba(255,255,255,.1); }
+html.dark .shop-wallet { background: linear-gradient(120deg, #8f2a18, #a8431c 55%, #a86a12); }
+html.dark .shop-item, html.dark .pf-emoji { border-color: #43352f; background: transparent; }
+html.dark .shop-item.owned, html.dark .shop-item.active, html.dark .pf-emoji.active { border-color: var(--red); background: #3a221b; }
+html.dark .shop-item .play, html.dark .shop-buy.done { background: #3a2e29; color: var(--text); }

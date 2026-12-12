@@ -1,5 +1,4 @@
-// supabase-js 2.120.0 liegt als supabase.js im Repo (kein CDN mehr)
-const { createClient } = window.supabase;
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -46,20 +45,25 @@ function unlockAudio() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch { /* kein Ton möglich */ }
 }
-function playAlarm(rounds = 2) {
+// Alarmtöne: 'std' = bisheriger Piep, weitere aus dem Wochenshop
+function beep(ctx, f, at, len, type, vol) {
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = type; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(vol, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + len);
+  o.start(at); o.stop(at + len);
+}
+const TONES = {
+  std: { name: 'Piep (Standard)', play: (ctx, t) => [0, 0.3, 0.6].forEach((x) => beep(ctx, 880, t + x, 0.25, 'sine', 0.3)) },
+  arcade: { name: 'Level geschafft', play: (ctx, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(ctx, f, t + i * 0.09, 0.12, 'square', 0.08)) },
+};
+let myTone = (() => { try { return localStorage.getItem('alarmTone') || 'std'; } catch { return 'std'; } })();
+function playAlarm(rounds = 2, tone = myTone) {
   try {
     unlockAudio();
     const ctx = audioCtx;
-    for (let r = 0; r < rounds; r++) {
-      [0, 0.3, 0.6].forEach((t) => {
-        const at = ctx.currentTime + r * 1.5 + t;
-        const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
-        g.gain.setValueAtTime(0.3, at);
-        g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
-        o.start(at); o.stop(at + 0.25);
-      });
-    }
+    const t = TONES[tone] || TONES.std;
+    for (let r = 0; r < rounds; r++) t.play(ctx, ctx.currentTime + r * 1.5);
   } catch { /* kein Ton möglich */ }
 }
 function notify(title, body, quiet = false) {
@@ -176,11 +180,134 @@ async function deleteAccount() {
 $('delete-account').onclick = deleteAccount;
 $('delete-account-2').onclick = deleteAccount;
 
+
+// ---------- Wochenshop ----------
+// Bezahlt wird mit Gesamttomaten minus bisherige Ausgaben; der Gesamtscore im Scoreboard bleibt gleich.
+const SHOP_UNTIL = Date.parse('2026-12-16T23:00:00Z'); // Mi 16.12. 24 Uhr Zürich
+const SHOP = [
+  { item: 'tone_arcade', kind: 'tone', val: 'arcade', name: 'Level geschafft', desc: 'Retro-Videospiel-Klingelton', price: 30 },
+  { item: 'emoji_snowman', kind: 'emoji', val: '⛄', name: 'Schneemann', desc: 'Steht hinter deinem Namen im Scoreboard', price: 30 },
+];
+let shop = null;           // Antwort von shop_state()
+function setShop(st) {
+  shop = st;
+  if (st && st.tone) {
+    myTone = st.tone;
+    try { localStorage.setItem('alarmTone', st.tone); } catch { /* egal */ }
+  }
+  renderShop();
+  renderProfile();
+}
+async function loadShop() {
+  if (!user || isGuest()) { shop = null; renderShop(); return; }
+  const { data, error } = await sb.rpc('shop_state');
+  if (!error) setShop(data);
+}
+const owns = (item) => !!shop && (shop.owned || []).includes(item);
+function playBtn(tone) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'play'; b.textContent = '▶';
+  b.title = 'Probehören'; b.setAttribute('aria-label', 'Probehören');
+  b.onclick = () => playAlarm(1, tone);
+  return b;
+}
+function renderShop() {
+  const box = $('shop-items');
+  if (!box) return;
+  const open = Date.now() < SHOP_UNTIL;
+  $('shop-bal').textContent = shop ? fmtTomatoes(shop.balance) : '–';
+  box.innerHTML = '';
+  SHOP.forEach((it) => {
+    const row = document.createElement('div');
+    row.className = 'shop-item' + (owns(it.item) ? ' owned' : '');
+    if (it.kind === 'tone') row.append(playBtn(it.val));
+    else { const e = document.createElement('span'); e.className = 'shop-emoji'; e.textContent = it.val; row.append(e); }
+    const txt = document.createElement('div'); txt.className = 'shop-txt';
+    const b = document.createElement('b'); b.textContent = it.name;
+    const d = document.createElement('small'); d.textContent = it.desc;
+    txt.append(b, d);
+    const buy = document.createElement('button');
+    buy.type = 'button'; buy.className = 'shop-buy';
+    if (owns(it.item)) { buy.textContent = 'Gekauft ✓'; buy.disabled = true; buy.classList.add('done'); }
+    else {
+      buy.textContent = `🍅 ${it.price}`;
+      buy.disabled = !open || !shop;
+      buy.onclick = () => buyItem(it);
+    }
+    row.append(txt, buy);
+    box.append(row);
+  });
+  if (!user) msg('shop-msg', 'Melde dich an, um im Shop einzukaufen.');
+  else if (isGuest()) msg('shop-msg', 'Erstelle zuerst ein Konto, um im Shop einzukaufen.');
+  else if (!open) msg('shop-msg', 'Der Shop ist geschlossen.');
+}
+async function buyItem(it) {
+  if (!shop) return;
+  if (Number(shop.balance) < it.price) {
+    msg('shop-msg', `Dafür brauchst du ${it.price} Tomaten. Dir fehlen noch ${fmtTomatoes(it.price - Number(shop.balance))}.`);
+    return;
+  }
+  if (!confirm(`„${it.name}“ für ${it.price} Tomaten kaufen?\n\nDein Gesamtscore im Scoreboard bleibt gleich.`)) return;
+  const { data, error } = await sb.rpc('shop_buy', { p_item: it.item });
+  if (error) { msg('shop-msg', errText(error)); return; }
+  setShop(data);
+  msg('shop-msg', it.kind === 'tone' ? `🎉 „${it.name}“ gehört dir und ist jetzt dein Alarmton.` : `🎉 ${it.val} steht jetzt hinter deinem Namen.`, true);
+  if (it.kind === 'tone') playAlarm(1, it.val);
+  loadBoard();
+}
+function renderProfile() {
+  const tb = $('pf-tones'), eb = $('pf-emojis');
+  if (!tb || !shop) return;
+  tb.innerHTML = '';
+  const tones = ['std', ...SHOP.filter((i) => i.kind === 'tone' && owns(i.item)).map((i) => i.val)];
+  tones.forEach((t) => {
+    const row = document.createElement('div');
+    row.className = 'shop-item' + (shop.tone === t ? ' active' : '');
+    const txt = document.createElement('div'); txt.className = 'shop-txt';
+    const b = document.createElement('b'); b.textContent = (TONES[t] || TONES.std).name;
+    txt.append(b);
+    const use = document.createElement('button');
+    use.type = 'button'; use.className = 'shop-buy' + (shop.tone === t ? ' done' : ' alt');
+    use.textContent = shop.tone === t ? 'Aktiv' : 'Benutzen';
+    use.disabled = shop.tone === t;
+    use.onclick = () => useItems(t, shop.emoji || '');
+    row.append(playBtn(t), txt, use);
+    tb.append(row);
+  });
+  eb.innerHTML = '';
+  const ems = ['', ...SHOP.filter((i) => i.kind === 'emoji' && owns(i.item)).map((i) => i.val)];
+  ems.forEach((e) => {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'pf-emoji' + ((shop.emoji || '') === e ? ' active' : '');
+    c.textContent = e || 'Keins';
+    c.onclick = () => useItems(shop.tone || 'std', e);
+    eb.append(c);
+  });
+}
+async function useItems(tone, emoji) {
+  const { data, error } = await sb.rpc('shop_use', { p_tone: tone, p_emoji: emoji });
+  if (error) { msg('pf-msg', errText(error)); return; }
+  setShop(data);
+  msg('pf-msg', 'Gespeichert ✓', true);
+  loadBoard();
+}
+function openModal(id) {
+  const m = $(id);
+  m.classList.remove('hidden');
+  m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); };
+}
+$('shop-open').onclick = () => { msg('shop-msg', ''); renderShop(); openModal('shop-modal'); loadShop(); };
+$('shop-close').onclick = () => $('shop-modal').classList.add('hidden');
+$('profile-open').onclick = () => { msg('pf-msg', ''); renderProfile(); openModal('profile-modal'); loadShop(); };
+$('profile-close').onclick = () => $('profile-modal').classList.add('hidden');
+
 // ---------- Gast-Modus ----------
 const isGuest = () => !!user?.is_anonymous;
 function updateGuestUI() {
   const g = isGuest();
   $('rename').classList.toggle('hidden', g);
+  $('profile-open').classList.toggle('hidden', g);
   $('signup-open').classList.toggle('hidden', !g);
   $('logout').textContent = g ? 'Gast beenden' : 'Abmelden';
   $('poll').classList.toggle('hidden', g);
@@ -441,10 +568,18 @@ $('wk-next').onclick = () => { if (weekOffset < 0) { weekOffset += 1; loadWeek()
 // Name im Scoreboard (Namensrahmen am 11.12. wieder entfernt)
 // Flamme 🔥 (on fire): mind. 4 Tomaten an jedem der letzten 3 Tage (RPC fire_streaks), Zahl = Tage in Folge
 let fire = {};
+let emojis = {};           // Emoji aus dem Wochenshop hinter dem Namen (RPC name_emojis)
 function framedName(username, total, id) {
   const s = document.createElement('span');
   s.className = 'uname';
   s.textContent = username;
+  if (emojis[id]) {
+    const e = document.createElement('span');
+    e.className = 'nemoji';
+    e.textContent = emojis[id];
+    e.title = 'Aus dem Wochenshop';
+    s.append(' ', e);
+  }
   const days = fire[id];
   if (!days) return s;
   const w = document.createElement('span');
@@ -480,13 +615,16 @@ async function loadHours() {
 async function loadBoard() {
   loadHours();
   const period = localStorage.getItem('boardPeriod') || 'all';
-  const [{ data, error }, fs] = await Promise.all([
+  const [{ data, error }, fs, em] = await Promise.all([
     sb.rpc('scoreboard', { p_period: period }),
     sb.rpc('fire_streaks'),
+    sb.rpc('name_emojis'),
   ]);
   if (error) return;
   fire = {};
   (fs.data || []).forEach((f) => { fire[f.id] = f.days; });
+  emojis = {};
+  (em.data || []).forEach((e) => { emojis[e.id] = e.emoji; });
   // Wer gerade lernt oder Pause macht
   const status = {};
   const fr = await sb.rpc('active_focusers');
@@ -604,6 +742,7 @@ async function refreshAll() {
   loadPoll();
   loadParty();
   loadWeek();
+  loadShop();
   if (!messagesLoaded) { messagesLoaded = true; loadMessages(); }
   clearInterval(ticker);
   ticker = setInterval(render, 500);
