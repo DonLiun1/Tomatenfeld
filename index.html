@@ -30,6 +30,7 @@
   <header>
     <h1>🍅 Pomodoro <small class="byline">by UZH Psychology Students</small></h1>
     <div class="topright">
+      <button id="shop-show" class="link hidden" type="button" title="Shop-Banner wieder anzeigen">🛒 Shop einblenden</button>
       <button id="theme-toggle" class="link theme-toggle" type="button">Dark Mode 🌙</button>
       <div id="userbox" class="hidden">
         <span id="me"></span>
@@ -75,10 +76,17 @@
       const k = 'shopBanner2', el = document.getElementById('shop-teaser');
       let off = Date.now() >= Date.parse('2026-12-16T23:00:00Z');
       try { if (localStorage.getItem(k)) off = true; } catch (e) {}
-      el.classList.toggle('hidden', off);
+      const over = Date.now() >= Date.parse('2026-12-16T23:00:00Z');
+      const btn = document.getElementById('shop-show');
+      const sync = (hide) => { el.classList.toggle('hidden', hide); btn.classList.toggle('hidden', !hide || over); };
+      sync(off);
       document.getElementById('shop-teaser-close').onclick = () => {
-        el.classList.add('hidden');
+        sync(true);
         try { localStorage.setItem(k, '1'); } catch (e) {}
+      };
+      btn.onclick = () => {
+        sync(false);
+        try { localStorage.removeItem(k); } catch (e) {}
       };
     })();
   </script>
