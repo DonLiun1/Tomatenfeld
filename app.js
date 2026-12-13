@@ -875,6 +875,49 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && user) refreshAll();
 });
 
+// ---------- Neue Version automatisch laden ----------
+// Alle 5 Minuten (nur bei sichtbarer Seite) und beim Zurückkehren zum Tab wird geprüft,
+// ob auf Vercel neue Dateien liegen (ETag von index.html, app.js, style.css).
+// Neu geladen wird erst, wenn weder Fokus- noch Pausenzeit läuft und niemand gerade tippt.
+// Nichts hochzählen nötig: jede neue Version ändert die ETags von selbst.
+const VERSION_FILES = ['/', '/app.js', '/style.css'];
+let versionBase = null;
+let updateReady = false;
+let lastVersionCheck = 0;
+async function versionStamp() {
+  try {
+    const tags = await Promise.all(VERSION_FILES.map(async (p) => {
+      const r = await fetch(p, { method: 'HEAD', cache: 'no-store' });
+      return r.ok ? (r.headers.get('etag') || '') : '';
+    }));
+    return tags.includes('') ? null : tags.join('|');
+  } catch (e) { return null; }
+}
+function canReloadNow() {
+  if (completing) return false;
+  if (state) {
+    if (state.running) return false;
+    const bu = state.break_until ? new Date(state.break_until).getTime() : 0;
+    if (bu > now() && !state.break_ended) return false;
+  }
+  const el = document.activeElement;
+  if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') && el.value) return false;
+  return true;
+}
+async function checkVersion() {
+  if (updateReady || Date.now() - lastVersionCheck < 60000) return;
+  lastVersionCheck = Date.now();
+  const stamp = await versionStamp();
+  if (!stamp) return;
+  if (!versionBase) { versionBase = stamp; return; }
+  if (stamp !== versionBase) updateReady = true;
+}
+versionStamp().then((s) => { versionBase = s; lastVersionCheck = Date.now(); });
+setInterval(() => { if (!document.hidden) checkVersion(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+setInterval(() => { if (updateReady && canReloadNow()) location.reload(); }, 5000);
+
+
 // Benachrichtigungen einschalten / Ton testen
 $('notify-btn').onclick = async () => {
   unlockAudio();
