@@ -30,7 +30,7 @@
   <header>
     <h1>🍅 Pomodoro <small class="byline">by UZH Psychology Students</small></h1>
     <div class="topright">
-      <button id="shop-show" class="link hidden" type="button" title="Shop-Banner wieder anzeigen">🛒 Shop einblenden</button>
+      <button id="shop-show" class="link hidden" type="button" title="Wochenshop öffnen">🛒 Shop einblenden</button>
       <button id="theme-toggle" class="link theme-toggle" type="button">Dark Mode 🌙</button>
       <div id="userbox" class="hidden">
         <span id="me"></span>
@@ -84,10 +84,8 @@
         sync(true);
         try { localStorage.setItem(k, '1'); } catch (e) {}
       };
-      btn.onclick = () => {
-        sync(false);
-        try { localStorage.removeItem(k); } catch (e) {}
-      };
+      // öffnet direkt das Shop-Fenster (Handler von #shop-open in app.js), Banner bleibt weg
+      btn.onclick = () => document.getElementById('shop-open').click();
     })();
   </script>
 
