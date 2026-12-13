@@ -876,7 +876,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---------- Neue Version automatisch laden ----------
-// Alle 5 Minuten (nur bei sichtbarer Seite) und beim Zurückkehren zum Tab wird geprüft,
+// Alle 30 Minuten (nur bei sichtbarer Seite) und beim Zurückkehren zum Tab wird geprüft,
 // ob auf Vercel neue Dateien liegen (ETag von index.html, app.js, style.css).
 // Neu geladen wird erst, wenn weder Fokus- noch Pausenzeit läuft und niemand gerade tippt.
 // Nichts hochzählen nötig: jede neue Version ändert die ETags von selbst.
@@ -913,7 +913,7 @@ async function checkVersion() {
   if (stamp !== versionBase) updateReady = true;
 }
 versionStamp().then((s) => { versionBase = s; lastVersionCheck = Date.now(); });
-setInterval(() => { if (!document.hidden) checkVersion(); }, 5 * 60000);
+setInterval(() => { if (!document.hidden) checkVersion(); }, 30 * 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 setInterval(() => { if (updateReady && canReloadNow()) location.reload(); }, 5000);
 
