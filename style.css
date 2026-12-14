@@ -188,7 +188,13 @@ button.link {
 .feedback button.primary { width: auto; }
 .byline { font-size: .8rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
 .winner { grid-column: 1 / -1; text-align: center; }
-.winner-frame { border: 2px dashed #e5d5cf; border-radius: 12px; padding: 40px 16px; color: var(--muted); }
+.winner-frame { border: 2px dashed #e5d5cf; border-radius: 12px; padding: 16px; box-sizing: border-box; aspect-ratio: 420 / 643; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.winner-sub { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+.winner-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.winner-slot { margin: 0; }
+.winner-slot img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.winner-slot figcaption { margin-top: 8px; font-size: .95rem; font-weight: 600; }
+@media (max-width: 600px) { .winner-grid { grid-template-columns: 1fr; max-width: 340px; margin: 0 auto; } }
 .poll { margin-top: 12px; padding: 12px; border: 1px solid #e5d5cf; border-radius: 10px; font-size: .9rem; }
 .poll p { margin: 6px 0 10px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .poll-btns { display: flex; gap: 8px; }
