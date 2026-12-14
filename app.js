@@ -37,6 +37,15 @@ function msg(id, text, ok = false) {
   $(id).textContent = text || '';
   $(id).classList.toggle('ok', ok);
 }
+// Namen: nur Buchstaben (auch ä, é, ...), Leerzeichen/Bindestrich nur zwischen Buchstaben.
+// Gleiche Regel prüft die Datenbank (Trigger check_username) bei neuen Namen und Namensänderungen.
+const NAME_RULE = 'Der Name darf nur Buchstaben enthalten (keine Zahlen, Emojis oder Sonderzeichen; Leerzeichen und Bindestrich zwischen Wörtern sind ok).';
+function nameProblem(name) {
+  if (name.length < 2) return 'Der Name muss mindestens 2 Zeichen lang sein.';
+  if (name.length > 20) return 'Der Name darf höchstens 20 Zeichen lang sein.';
+  if (!/^\p{L}+([ -]\p{L}+)*$/u.test(name)) return NAME_RULE;
+  return '';
+}
 // Ton: der AudioContext wird beim Klick auf "Starten" freigeschaltet,
 // sonst blockiert der Browser später den Ton.
 let audioCtx = null;
@@ -142,6 +151,8 @@ $('auth-form').onsubmit = async (e) => {
   try {
     if (registerMode) {
       const username = $('username').value.trim();
+      const np = nameProblem(username);
+      if (np) { msg('auth-msg', np); return; }
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
       if (error) throw error;
       if (!data.session) {
@@ -154,7 +165,7 @@ $('auth-form').onsubmit = async (e) => {
     }
   } catch (err) {
     let t = errText(err);
-    if (/Database error saving new user/i.test(t)) t = 'Dieser Name ist schon vergeben. Bitte wähle einen anderen.';
+    if (/Database error saving new user/i.test(t)) t = 'Dieser Name ist schon vergeben oder nicht erlaubt. Bitte wähle einen anderen.';
     else if (/Invalid login credentials/i.test(t)) t = 'E-Mail oder Passwort falsch.';
     else if (/already registered/i.test(t)) t = 'Mit dieser E-Mail gibt es schon ein Konto.';
     msg('auth-msg', t);
@@ -334,6 +345,8 @@ $('signup-form').onsubmit = async (e) => {
   const name = $('su-name').value.trim();
   const email = $('su-email').value.trim();
   const password = $('su-password').value;
+  const np = nameProblem(name);
+  if (np) { msg('su-msg', np); return; }
   $('su-submit').disabled = true;
   msg('su-msg', '');
   try {
@@ -397,6 +410,8 @@ $('rename').onclick = async () => {
   const cur = ($('me').textContent || '').split(' · ')[0];
   const name = prompt('Neuer Name (2–20 Zeichen):', cur);
   if (name === null || name.trim() === cur) return;
+  const np = nameProblem(name.trim());
+  if (np) { alert(np); return; }
   const { error } = await sb.rpc('rename_user', { p_name: name });
   if (error) { alert(error.message); return; }
   loadBoard();
