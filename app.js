@@ -792,7 +792,7 @@ function render() {
   $('time').textContent = fmt(remaining);
   ring.classList.toggle('break', isBreak);
   ring.style.strokeDashoffset = String(RING * (1 - Math.max(0, remaining) / total));
-  if (!(document.hidden && blinker)) document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Pomodoro` : 'Pomodoro · by UZH Psychology Students';
+  if (!(document.hidden && blinker)) document.title = run || isBreak ? `${fmt(remaining)} · ${phase} · Pomodoro` : 'Pomodoro · Liun et al.';
 
   const busy = !!run || isBreak;
   const locked = !busy && breakUntil > now(); // Pause beendet, aber Pause-Regel läuft noch
