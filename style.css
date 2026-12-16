@@ -193,6 +193,8 @@ button.link {
 .winner-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .winner-slot { margin: 0; }
 .winner-single { max-width: 340px; margin: 0 auto; }
+.winner-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 700px; margin: 0 auto; align-items: center; }
+@media (max-width: 600px) { .winner-duo { grid-template-columns: 1fr; max-width: 340px; } }
 .winner-slot img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 .winner-slot figcaption { margin-top: 8px; font-size: .95rem; font-weight: 600; }
 @media (max-width: 600px) { .winner-grid { grid-template-columns: 1fr; max-width: 340px; margin: 0 auto; } }
