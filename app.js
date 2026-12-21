@@ -15,6 +15,7 @@ let registerMode = false;
 let party = null;          // Party-Code, wenn man in einer Party ist
 let partyPoll = null;
 let messagesLoaded = false;
+let groups = [];           // eigene Lerngruppen (RPC my_groups)
 
 // ---------- Hilfsfunktionen ----------
 const now = () => Date.now() + clockOffset;
@@ -323,6 +324,7 @@ function updateGuestUI() {
   $('signup-open').classList.toggle('hidden', !g);
   $('logout').textContent = g ? 'Gast beenden' : 'Abmelden';
   $('poll').classList.toggle('hidden', g);
+  renderGroups();
   if (g) $('me').textContent = '👤 Gast';
 }
 function openSignup(afterTomato) {
@@ -628,15 +630,103 @@ async function loadHours() {
   requestAnimationFrame(step);
 }
 
+// ---------- Lerngruppen: eigenes Scoreboard nur mit den Mitgliedern ----------
+function curGroup() { return groups.find((g) => String(g.id) === localStorage.getItem('boardGroup')) || null; }
+function renderGroups() {
+  const bar = $('groups-bar');
+  bar.innerHTML = '';
+  const show = !!user && !isGuest();
+  bar.classList.toggle('hidden', !show);
+  const g = show ? curGroup() : null;
+  const mk = (label, active, onclick, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = (active ? 'active ' : '') + cls;
+    b.textContent = label;
+    b.onclick = onclick;
+    bar.append(b);
+  };
+  if (show) {
+    mk('🌍 Alle', !g, () => { localStorage.removeItem('boardGroup'); renderGroups(); loadBoard(); });
+    groups.forEach((x) => mk('👥 ' + x.name, g?.id === x.id, () => {
+      localStorage.setItem('boardGroup', String(x.id)); renderGroups(); loadBoard();
+    }));
+    mk(groups.length ? '＋' : '＋ Lerngruppe', false, openGroupModal, 'add');
+    bar.lastChild.title = 'Lerngruppe gründen oder beitreten';
+  }
+  $('group-info').classList.toggle('hidden', !g);
+  $('prize').classList.toggle('hidden', !!g);
+  if (g) {
+    $('gi-name').textContent = g.name;
+    $('gi-count').textContent = g.members === 1 ? '1 Mitglied' : `${g.members} Mitglieder`;
+    $('gi-code').textContent = g.code;
+  }
+}
+async function loadGroups() {
+  if (!user || isGuest()) { groups = []; renderGroups(); return; }
+  const { data, error } = await sb.rpc('my_groups');
+  if (error) return;
+  groups = data || [];
+  renderGroups();
+}
+function openGroupModal() {
+  msg('group-msg', '');
+  $('group-name').value = '';
+  $('group-code').value = '';
+  openModal('group-modal');
+}
+async function groupAction(name, args) {
+  msg('group-msg', '');
+  const { data, error } = await sb.rpc(name, args);
+  if (error) { msg('group-msg', errText(error)); return; }
+  localStorage.setItem('boardGroup', String(data));
+  await loadGroups();
+  loadBoard();
+  $('group-modal').classList.add('hidden');
+}
+$('group-close').onclick = () => $('group-modal').classList.add('hidden');
+$('group-create').onclick = () => {
+  const n = $('group-name').value.trim();
+  if (n.length < 2) { msg('group-msg', 'Gib der Gruppe einen Namen (mind. 2 Zeichen).'); return; }
+  groupAction('group_create', { p_name: n });
+};
+$('group-name').onkeydown = (e) => { if (e.key === 'Enter') $('group-create').click(); };
+$('group-join').onclick = () => {
+  const c = $('group-code').value.trim();
+  if (c) groupAction('group_join', { p_code: c });
+};
+$('group-code').onkeydown = (e) => { if (e.key === 'Enter') $('group-join').click(); };
+$('gi-copy').onclick = async () => {
+  const g = curGroup();
+  if (!g) return;
+  try { await navigator.clipboard.writeText(g.code); $('gi-copy').textContent = 'Kopiert ✓'; }
+  catch { prompt('Code zum Kopieren:', g.code); }
+  setTimeout(() => { $('gi-copy').textContent = 'Code kopieren'; }, 2000);
+};
+$('gi-leave').onclick = async () => {
+  const g = curGroup();
+  if (!g || !confirm(`Lerngruppe „${g.name}“ verlassen? Mit dem Code kannst du später wieder beitreten.`)) return;
+  const { error } = await sb.rpc('group_leave', { p_group: g.id });
+  if (error) { alert(errText(error)); return; }
+  localStorage.removeItem('boardGroup');
+  await loadGroups();
+  loadBoard();
+};
+
 async function loadBoard() {
   loadHours();
   const period = localStorage.getItem('boardPeriod') || 'all';
+  const grp = user && !isGuest() ? curGroup() : null;
   const [{ data, error }, fs, em] = await Promise.all([
-    sb.rpc('scoreboard', { p_period: period }),
+    grp ? sb.rpc('group_scoreboard', { p_group: grp.id, p_period: period })
+        : sb.rpc('scoreboard', { p_period: period }),
     sb.rpc('fire_streaks'),
     sb.rpc('name_emojis'),
   ]);
-  if (error) return;
+  if (error) {
+    if (grp) { localStorage.removeItem('boardGroup'); loadGroups().then(loadBoard); } // nicht mehr in der Gruppe
+    return;
+  }
   fire = {};
   (fs.data || []).forEach((f) => { fire[f.id] = f.days; });
   emojis = {};
@@ -646,7 +736,8 @@ async function loadBoard() {
   const fr = await sb.rpc('active_focusers');
   (fr.data || []).forEach((f) => { status[f.username] = f; });
   // kleine Anzeige: wie viele lernen / machen Pause
-  const act = fr.data || [];
+  const inBoard = new Set(data.map((p) => p.username));
+  const act = (fr.data || []).filter((f) => !grp || inBoard.has(f.username));
   const nFocus = act.filter((f) => f.phase !== 'pause').length;
   const nPause = act.length - nFocus;
   const parts = [];
@@ -757,6 +848,7 @@ async function refreshAll() {
   loadBoard();
   loadPoll();
   loadParty();
+  loadGroups();
   loadWeek();
   loadShop();
   if (!messagesLoaded) { messagesLoaded = true; loadMessages(); }

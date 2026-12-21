@@ -177,8 +177,9 @@
     </section>
 
     <aside class="card scoreboard">
-      <h2>Scoreboard</h2>
+      <h2 id="board-title">Scoreboard</h2>
       <div id="hours-total" class="hours-total hidden"></div>
+      <div id="groups-bar" class="groups-bar hidden"></div>
       <div id="period" class="period">
         <button data-p="day">Heute</button>
         <button data-p="week">Woche</button>
@@ -188,7 +189,11 @@
       <div id="podium" class="podium"></div>
       <ol id="board"></ol>
       <div id="myrank" class="myrank hidden"></div>
-      <p class="prize">🏆 Die Top 3 der Woche (Stand Sonntag, 24 Uhr) dürfen sich je ein Bild aussuchen, das unten auf der Website angezeigt wird.</p>
+      <div id="group-info" class="group-info hidden">
+        <span>👥 <b id="gi-name"></b> · <span id="gi-count"></span> · Code <span id="gi-code" class="party-code"></span></span>
+        <span class="gi-actions"><button id="gi-copy" class="link" type="button">Code kopieren</button> · <button id="gi-leave" class="link" type="button">Gruppe verlassen</button></span>
+      </div>
+      <p id="prize" class="prize">🏆 Die Top 3 der Woche (Stand Sonntag, 24 Uhr) dürfen sich je ein Bild aussuchen, das unten auf der Website angezeigt wird.</p>
     </aside>
 
     <section class="card stats">
@@ -269,7 +274,7 @@
       <p>Damit der Timer und das Konto funktionieren, damit wir Tomaten zählen, das Scoreboard und die Wochenstatistik anzeigen können und damit wir dein Feedback lesen und beantworten können. Um Schummeln zu verhindern, können wir die Sessions einzelner Konten auf Auffälligkeiten prüfen. Die Ergebnisse veröffentlichen wir nicht. Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.</p>
 
       <h3>Was sehen andere?</h3>
-      <p>Angemeldete Nutzerinnen und Nutzer sehen im Scoreboard deinen Namen, deine Tomaten, ob du gerade lernst oder Pause machst, deine Flamme 🔥 und dein Emoji aus dem Wochenshop. Deine E-Mail-Adresse, dein Feedback und deine Abstimmung sieht niemand ausser uns. Wähle als Name am besten keinen vollen Namen, wenn du nicht erkannt werden möchtest.</p>
+      <p>Angemeldete Nutzerinnen und Nutzer sehen im Scoreboard deinen Namen, deine Tomaten, ob du gerade lernst oder Pause machst, deine Flamme 🔥 und dein Emoji aus dem Wochenshop. Bist du in einer Lerngruppe, sehen die anderen Mitglieder dich auch im Scoreboard der Gruppe. Deine E-Mail-Adresse, dein Feedback und deine Abstimmung sieht niemand ausser uns. Wähle als Name am besten keinen vollen Namen, wenn du nicht erkannt werden möchtest.</p>
 
       <h3>Wo liegen die Daten?</h3>
       <ul>
@@ -350,6 +355,27 @@
       <div id="pf-emojis" class="pf-emojis"></div>
       <p id="pf-msg" class="msg"></p>
       <p class="pv-note">Neue Töne und Emojis gibt es im Wochenshop.</p>
+    </div>
+  </div>
+
+  <!-- Lerngruppen: gründen oder beitreten -->
+  <div id="group-modal" class="modal shop-modal hidden">
+    <div class="card modal-box shop-box">
+      <button id="group-close" class="st-close" type="button" title="Schliessen" aria-label="Schliessen">×</button>
+      <h2>👥 Lerngruppe</h2>
+      <p class="shop-sub">Eine Lerngruppe hat ihr eigenes Scoreboard, auf dem nur ihre Mitglieder stehen. Das normale Scoreboard bleibt gleich.</p>
+      <p class="shop-lbl">Neue Gruppe gründen</p>
+      <div class="party-row">
+        <input id="group-name" type="text" maxlength="30" placeholder="Name, z. B. Statistik-Crew" autocomplete="off" />
+        <button id="group-create" class="small-btn" type="button">Gründen</button>
+      </div>
+      <p class="shop-lbl">Oder mit Code beitreten</p>
+      <div class="party-row">
+        <input id="group-code" class="code-in" type="text" maxlength="6" placeholder="Code" autocomplete="off" />
+        <button id="group-join" class="small-btn" type="button">Beitreten</button>
+      </div>
+      <p id="group-msg" class="msg"></p>
+      <p class="pv-note">Du kannst in bis zu 5 Gruppen sein, eine Gruppe hat Platz für 50 Personen.</p>
     </div>
   </div>
 

@@ -423,3 +423,20 @@ html.dark .shop-wallet { background: linear-gradient(120deg, #8f2a18, #a8431c 55
 html.dark .shop-item, html.dark .pf-emoji { border-color: #43352f; background: transparent; }
 html.dark .shop-item.owned, html.dark .shop-item.active, html.dark .pf-emoji.active { border-color: var(--red); background: #3a221b; }
 html.dark .shop-item .play, html.dark .shop-buy.done { background: #3a2e29; color: var(--text); }
+
+/* Lerngruppen: Umschalter über dem Scoreboard + Info-Zeile darunter */
+.groups-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.groups-bar button {
+  padding: 6px 12px; border: 2px solid #f0dcd3; border-radius: 999px; background: #fff; color: var(--text);
+  font: inherit; font-size: .85rem; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.groups-bar button:hover { border-color: var(--red); }
+.groups-bar button.active { border-color: var(--red); background: #fff0eb; font-weight: 600; }
+.groups-bar button.add { border-style: dashed; color: var(--muted); }
+.group-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fbf1ec; font-size: .85rem; }
+.group-info button.link { margin: 0; font-size: .85rem; }
+.party-row input#group-name { flex: 1; width: auto; text-transform: none; text-align: left; letter-spacing: 0; }
+.party-row input.code-in { width: 110px; }
+html.dark .groups-bar button { background: #2e2420; border-color: #4a3b34; color: var(--text); }
+html.dark .groups-bar button.active { background: #3a2e29; border-color: var(--red); }
+html.dark .group-info { background: #2e2420; }
