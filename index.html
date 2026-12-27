@@ -30,7 +30,7 @@
   <header>
     <h1>🍅 Pomodoro <small class="byline">Liun et al.</small></h1>
     <div class="topright">
-      <button id="shop-show" class="link hidden" type="button" title="Wochenshop öffnen">🛒 Shop einblenden</button>
+      <button id="shop-show" class="link hidden" type="button" title="Silvester-Shop öffnen">🛒 Shop einblenden</button>
       <button id="theme-toggle" class="link theme-toggle" type="button">Dark Mode 🌙</button>
       <div id="userbox" class="hidden">
         <span id="me"></span>
@@ -59,13 +59,13 @@
     })();
   </script>
 
-  <!-- Wochenshop-Banner (bis Mi 16.12. 24 Uhr, schliessbar) -->
-  <div id="shop-teaser" class="shop-teaser hidden">
+  <!-- Shop-Banner: Silvester-Shop (bis Do 31.12. 24 Uhr, schliessbar) -->
+  <div id="shop-teaser" class="shop-teaser silvester hidden">
     <div class="st-inner">
       <span class="st-badge">Neu</span>
       <div class="st-text">
-        <b>🛒 Der Wochenshop ist offen</b>
-        <span>Bis Mittwoch 24 Uhr: Retro-Klingelton und Schneemann ⛄ für je 30 Tomaten.</span>
+        <b>🎆 Der Silvester-Shop ist offen</b>
+        <span>Bis 31. Dezember, 24 Uhr: Diskokugel <img class="disco" src="diskokugel.svg" alt=""> für 30 Tomaten.</span>
       </div>
       <button id="shop-open" class="st-btn" type="button">Zum Shop</button>
       <button id="shop-teaser-close" class="st-close" type="button" title="Ausblenden" aria-label="Ausblenden">×</button>
@@ -73,10 +73,10 @@
   </div>
   <script>
     (function () {
-      const k = 'shopBanner2', el = document.getElementById('shop-teaser');
-      let off = Date.now() >= Date.parse('2026-12-16T23:00:00Z');
+      const k = 'shopBanner3', el = document.getElementById('shop-teaser');
+      let off = Date.now() >= Date.parse('2026-12-31T23:00:00Z');
       try { if (localStorage.getItem(k)) off = true; } catch (e) {}
-      const over = Date.now() >= Date.parse('2026-12-16T23:00:00Z');
+      const over = Date.now() >= Date.parse('2026-12-31T23:00:00Z');
       const btn = document.getElementById('shop-show');
       const sync = (hide) => { el.classList.toggle('hidden', hide); btn.classList.toggle('hidden', !hide || over); };
       sync(off);
@@ -266,7 +266,7 @@
       <ul>
         <li><b>Konto:</b> dein Name, deine E-Mail-Adresse und dein Passwort. Das Passwort wird nur verschlüsselt (als bcrypt-Hash) gespeichert, niemand kann es lesen. Als Gast speichern wir weder Name noch E-Mail.</li>
         <li><b>Lernsessions:</b> wann du eine Session startest und beendest, welchen Modus du wählst und wie viele Tomaten du bekommst.</li>
-        <li><b>Mitmachen:</b> deine Stimme bei Abstimmungen, deine Party-Mitgliedschaft (mit dem Zeitpunkt, wann du zuletzt online warst), Feedback, das du schreibst, und Nachrichten, die wir dir schicken, samt deiner Antwort, sowie deine Käufe im Wochenshop und welchen Alarmton und welches Emoji du gewählt hast.</li>
+        <li><b>Mitmachen:</b> deine Stimme bei Abstimmungen, deine Party-Mitgliedschaft (mit dem Zeitpunkt, wann du zuletzt online warst), Feedback, das du schreibst, und Nachrichten, die wir dir schicken, samt deiner Antwort, sowie deine Käufe im Shop und welchen Alarmton und welches Emoji du gewählt hast.</li>
         <li><b>Technisch:</b> Beim Aufrufen der Seite fallen bei den Anbietern unten kurzzeitig technische Daten wie deine IP-Adresse an. In deinem Browser speichern wir nur, dass du angemeldet bist, und kleine Einstellungen wie den Dark Mode. Wir verwenden keine Werbe- oder Analyse-Cookies und kein Tracking.</li>
       </ul>
 
@@ -274,7 +274,7 @@
       <p>Damit der Timer und das Konto funktionieren, damit wir Tomaten zählen, das Scoreboard und die Wochenstatistik anzeigen können und damit wir dein Feedback lesen und beantworten können. Um Schummeln zu verhindern, können wir die Sessions einzelner Konten auf Auffälligkeiten prüfen. Die Ergebnisse veröffentlichen wir nicht. Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.</p>
 
       <h3>Was sehen andere?</h3>
-      <p>Angemeldete Nutzerinnen und Nutzer sehen im Scoreboard deinen Namen, deine Tomaten, ob du gerade lernst oder Pause machst, deine Flamme 🔥 und dein Emoji aus dem Wochenshop. Bist du in einer Lerngruppe, sehen die anderen Mitglieder dich auch im Scoreboard der Gruppe. Deine E-Mail-Adresse, dein Feedback und deine Abstimmung sieht niemand ausser uns. Wähle als Name am besten keinen vollen Namen, wenn du nicht erkannt werden möchtest.</p>
+      <p>Angemeldete Nutzerinnen und Nutzer sehen im Scoreboard deinen Namen, deine Tomaten, ob du gerade lernst oder Pause machst, deine Flamme 🔥 und dein Emoji aus dem Shop. Bist du in einer Lerngruppe, sehen die anderen Mitglieder dich auch im Scoreboard der Gruppe. Deine E-Mail-Adresse, dein Feedback und deine Abstimmung sieht niemand ausser uns. Wähle als Name am besten keinen vollen Namen, wenn du nicht erkannt werden möchtest.</p>
 
       <h3>Wo liegen die Daten?</h3>
       <ul>
@@ -332,8 +332,8 @@
   <div id="shop-modal" class="modal shop-modal hidden">
     <div class="card modal-box shop-box">
       <button id="shop-close" class="st-close" type="button" title="Schliessen" aria-label="Schliessen">×</button>
-      <h2>🛒 Wochenshop</h2>
-      <p class="shop-sub">Nur bis Mittwoch, 16. Dezember, 24 Uhr.</p>
+      <h2>🎆 Silvester-Shop</h2>
+      <p class="shop-sub">Nur bis Donnerstag, 31. Dezember, 24 Uhr.</p>
       <div class="shop-wallet">
         <span>Zum Ausgeben</span><b id="shop-bal">–</b>
         <small>Dein Gesamtscore im Scoreboard bleibt gleich.</small>
@@ -354,7 +354,7 @@
       <p class="shop-lbl">Emoji hinter deinem Namen</p>
       <div id="pf-emojis" class="pf-emojis"></div>
       <p id="pf-msg" class="msg"></p>
-      <p class="pv-note">Neue Töne und Emojis gibt es im Wochenshop.</p>
+      <p class="pv-note">Neue Töne und Emojis gibt es im Shop.</p>
     </div>
   </div>
 

@@ -45,7 +45,7 @@ Sie erscheint oben auf der Seite. Antworten landen in `public.feedback`, wie auc
 - Gäste erscheinen nicht im Scoreboard. Abstimmen, Shop und Lerngruppen gehen erst mit Konto.
 - Party: 4-stelliger Code, höchstens 10 Personen, gemeinsamer Start.
 - Lerngruppen: 6-stelliger Code, höchstens 5 Gruppen pro Person und 50 Mitglieder pro Gruppe, keine Admins.
-- Wochenshop: bezahlt wird mit Gesamttomaten minus Ausgaben, der Scoreboard-Wert bleibt. Der erste Shop ist seit 16.12.2026 zu. Neue Artikel in `_shop_items()` (Datenbank) und in `SHOP`/`TONES` in `app.js` eintragen, Banner-Text und den Schlüssel `shopBanner…` anpassen.
+- Wochenshop: bezahlt wird mit Gesamttomaten minus Ausgaben, der Scoreboard-Wert bleibt. Der erste Shop ist seit 16.12.2026 zu, der Silvester-Shop (Diskokugel, 30 Tomaten) läuft bis 31.12.2026, 24 Uhr. Das Shop-Fenster zeigt nur Artikel mit `until: SHOP_UNTIL`; alte Artikel in `SHOP` stehen lassen, sonst fehlen sie in „Mein Profil“. Neue Artikel in `_shop_items()` (Datenbank) und in `SHOP`/`TONES` in `app.js` eintragen, Banner-Text und den Schlüssel `shopBanner…` anpassen.
 - Kasten „Gewinner Woche N“: die Top 3 der Woche dürfen je ein Bild aussuchen, es wird von Hand eingebaut.
 - Wieder entfernt und nicht ungefragt zurückbringen: Pomodoro-Rechner, „Warum Pomodoro?“, Namensrahmen mit Legende, Kätzchenfoto, Aufmunterungsbanner.
 

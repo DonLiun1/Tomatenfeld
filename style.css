@@ -440,3 +440,14 @@ html.dark .shop-item .play, html.dark .shop-buy.done { background: #3a2e29; colo
 html.dark .groups-bar button { background: #2e2420; border-color: #4a3b34; color: var(--text); }
 html.dark .groups-bar button.active { background: #3a2e29; border-color: var(--red); }
 html.dark .group-info { background: #2e2420; }
+
+/* Silvester-Shop (27.12.): Banner in Nachtblau, Diskokugel als Bild */
+.silvester .st-inner, html.dark .silvester .st-inner {
+  background: linear-gradient(120deg, #1b1f4b, #4a2c82 55%, #a8433f); background-size: 200% 200%;
+  box-shadow: 0 6px 24px rgba(40, 30, 100, .3);
+}
+.silvester .st-btn, html.dark .silvester .st-btn { background: #fff; color: #3a2470; }
+.disco { width: 1.15em; height: 1.15em; vertical-align: -.2em; animation: disco 2.4s ease-in-out infinite; }
+.pf-emoji .disco { vertical-align: middle; }
+@keyframes disco { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18) drop-shadow(0 0 3px #b79bff); } }
+@media (prefers-reduced-motion: reduce) { .disco { animation: none; } }

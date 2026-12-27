@@ -690,6 +690,7 @@ grant execute on function public.total_hours() to anon, authenticated;
 -- 12.12.2026: Wochenshop. Guthaben = Gesamttomaten minus Ausgaben.
 -- Der Gesamtscore im Scoreboard bleibt unverändert.
 -- Erster Shop bis Mi 16.12.2026 24 Uhr: Retro-Klingelton + Schneemann-Emoji, je 30 Tomaten.
+-- Silvester-Shop bis Do 31.12.2026 24 Uhr: Diskokugel-Emoji, 30 Tomaten.
 -- =====================================================================
 create table if not exists public.shop_purchases (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -710,7 +711,8 @@ returns table (item text, kind text, val text, price numeric, until timestamptz)
 language sql stable as $$
   values
     ('tone_arcade',   'tone',  'arcade', 30::numeric, timestamptz '2026-12-17 00:00 Europe/Zurich'),
-    ('emoji_snowman', 'emoji', '⛄',      30::numeric, timestamptz '2026-12-17 00:00 Europe/Zurich');
+    ('emoji_snowman', 'emoji', '⛄',      30::numeric, timestamptz '2026-12-17 00:00 Europe/Zurich'),
+    ('emoji_disco',   'emoji', '🪩',      30::numeric, timestamptz '2027-01-01 00:00 Europe/Zurich');
 $$;
 revoke all on function public._shop_items() from public, anon, authenticated;
 

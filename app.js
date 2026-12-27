@@ -196,11 +196,20 @@ $('delete-account-2').onclick = deleteAccount;
 
 // ---------- Wochenshop ----------
 // Bezahlt wird mit Gesamttomaten minus bisherige Ausgaben; der Gesamtscore im Scoreboard bleibt gleich.
-const SHOP_UNTIL = Date.parse('2026-12-16T23:00:00Z'); // Mi 16.12. 24 Uhr Zürich
+const SHOP_1 = Date.parse('2026-12-16T23:00:00Z');     // erster Wochenshop: bis Mi 16.12. 24 Uhr Zürich
+const SHOP_UNTIL = Date.parse('2026-12-31T23:00:00Z'); // Silvester-Shop: bis Do 31.12. 24 Uhr Zürich
 const SHOP = [
-  { item: 'tone_arcade', kind: 'tone', val: 'arcade', name: 'Level geschafft', desc: 'Retro-Videospiel-Klingelton', price: 30 },
-  { item: 'emoji_snowman', kind: 'emoji', val: '⛄', name: 'Schneemann', desc: 'Steht hinter deinem Namen im Scoreboard', price: 30 },
+  { item: 'tone_arcade', kind: 'tone', val: 'arcade', name: 'Level geschafft', desc: 'Retro-Videospiel-Klingelton', price: 30, until: SHOP_1 },
+  { item: 'emoji_snowman', kind: 'emoji', val: '⛄', name: 'Schneemann', desc: 'Steht hinter deinem Namen im Scoreboard', price: 30, until: SHOP_1 },
+  { item: 'emoji_disco', kind: 'emoji', val: '🪩', name: 'Diskokugel', desc: 'Funkelt hinter deinem Namen im Scoreboard', price: 30, until: SHOP_UNTIL },
 ];
+// Emoji anzeigen. Die Diskokugel ist ein Bild, weil ältere Geräte das Emoji 🪩 nicht kennen.
+function setEmoji(el, val) {
+  if (val !== '🪩') { el.textContent = val; return; }
+  const i = document.createElement('img');
+  i.src = 'diskokugel.svg'; i.alt = 'Diskokugel'; i.className = 'disco';
+  el.replaceChildren(i);
+}
 let shop = null;           // Antwort von shop_state()
 function setShop(st) {
   shop = st;
@@ -230,11 +239,12 @@ function renderShop() {
   const open = Date.now() < SHOP_UNTIL;
   $('shop-bal').textContent = shop ? fmtTomatoes(shop.balance) : '–';
   box.innerHTML = '';
-  SHOP.forEach((it) => {
+  // nur das aktuelle Angebot; Gekauftes aus früheren Shops steht in „Mein Profil“
+  SHOP.filter((it) => it.until === SHOP_UNTIL).forEach((it) => {
     const row = document.createElement('div');
     row.className = 'shop-item' + (owns(it.item) ? ' owned' : '');
     if (it.kind === 'tone') row.append(playBtn(it.val));
-    else { const e = document.createElement('span'); e.className = 'shop-emoji'; e.textContent = it.val; row.append(e); }
+    else { const e = document.createElement('span'); e.className = 'shop-emoji'; setEmoji(e, it.val); row.append(e); }
     const txt = document.createElement('div'); txt.className = 'shop-txt';
     const b = document.createElement('b'); b.textContent = it.name;
     const d = document.createElement('small'); d.textContent = it.desc;
@@ -264,7 +274,7 @@ async function buyItem(it) {
   const { data, error } = await sb.rpc('shop_buy', { p_item: it.item });
   if (error) { msg('shop-msg', errText(error)); return; }
   setShop(data);
-  msg('shop-msg', it.kind === 'tone' ? `🎉 „${it.name}“ gehört dir und ist jetzt dein Alarmton.` : `🎉 ${it.val} steht jetzt hinter deinem Namen.`, true);
+  msg('shop-msg', it.kind === 'tone' ? `🎉 „${it.name}“ gehört dir und ist jetzt dein Alarmton.` : `🎉 „${it.name}“ gehört dir und steht jetzt hinter deinem Namen.`, true);
   if (it.kind === 'tone') playAlarm(1, it.val);
   loadBoard();
 }
@@ -293,7 +303,7 @@ function renderProfile() {
     const c = document.createElement('button');
     c.type = 'button';
     c.className = 'pf-emoji' + ((shop.emoji || '') === e ? ' active' : '');
-    c.textContent = e || 'Keins';
+    setEmoji(c, e || 'Keins');
     c.onclick = () => useItems(shop.tone || 'std', e);
     eb.append(c);
   });
@@ -594,8 +604,8 @@ function framedName(username, total, id) {
   if (emojis[id]) {
     const e = document.createElement('span');
     e.className = 'nemoji';
-    e.textContent = emojis[id];
-    e.title = 'Aus dem Wochenshop';
+    setEmoji(e, emojis[id]);
+    e.title = 'Aus dem Shop';
     s.append(' ', e);
   }
   const days = fire[id];
