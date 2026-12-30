@@ -17,6 +17,7 @@ let partyPoll = null;
 let messagesLoaded = false;
 let groups = [];           // eigene Lerngruppen (RPC my_groups)
 let boardGroupShown = null; // für welche Gruppe das Scoreboard zuletzt geladen wurde
+let boardSeq = 0;
 
 // ---------- Hilfsfunktionen ----------
 const now = () => Date.now() + clockOffset;
@@ -733,12 +734,14 @@ async function loadBoard() {
   const period = localStorage.getItem('boardPeriod') || 'all';
   const grp = user && !isGuest() ? curGroup() : null;
   boardGroupShown = grp?.id ?? null;
+  const seq = ++boardSeq; // nur die zuletzt gestartete Abfrage darf das Scoreboard zeichnen
   const [{ data, error }, fs, em] = await Promise.all([
     grp ? sb.rpc('group_scoreboard', { p_group: grp.id, p_period: period })
         : sb.rpc('scoreboard', { p_period: period }),
     sb.rpc('fire_streaks'),
     sb.rpc('name_emojis'),
   ]);
+  if (seq !== boardSeq) return;
   if (error) {
     if (grp) { localStorage.removeItem('boardGroup'); loadGroups().then(loadBoard); } // nicht mehr in der Gruppe
     return;
@@ -750,6 +753,7 @@ async function loadBoard() {
   // Wer gerade lernt oder Pause macht
   const status = {};
   const fr = await sb.rpc('active_focusers');
+  if (seq !== boardSeq) return;
   (fr.data || []).forEach((f) => { status[f.username] = f; });
   // kleine Anzeige: wie viele lernen / machen Pause
   const inBoard = new Set(data.map((p) => p.username));
