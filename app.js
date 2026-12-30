@@ -16,6 +16,7 @@ let party = null;          // Party-Code, wenn man in einer Party ist
 let partyPoll = null;
 let messagesLoaded = false;
 let groups = [];           // eigene Lerngruppen (RPC my_groups)
+let boardGroupShown = null; // für welche Gruppe das Scoreboard zuletzt geladen wurde
 
 // ---------- Hilfsfunktionen ----------
 const now = () => Date.now() + clockOffset;
@@ -680,6 +681,8 @@ async function loadGroups() {
   if (error) return;
   groups = data || [];
   renderGroups();
+  // Beim Laden kam das Scoreboard evtl. vor der Gruppenliste: dann für die gewählte Gruppe neu laden
+  if ((curGroup()?.id ?? null) !== boardGroupShown) loadBoard();
 }
 function openGroupModal() {
   msg('group-msg', '');
@@ -729,6 +732,7 @@ async function loadBoard() {
   loadHours();
   const period = localStorage.getItem('boardPeriod') || 'all';
   const grp = user && !isGuest() ? curGroup() : null;
+  boardGroupShown = grp?.id ?? null;
   const [{ data, error }, fs, em] = await Promise.all([
     grp ? sb.rpc('group_scoreboard', { p_group: grp.id, p_period: period })
         : sb.rpc('scoreboard', { p_period: period }),
