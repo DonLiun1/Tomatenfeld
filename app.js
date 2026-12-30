@@ -668,7 +668,9 @@ function renderGroups() {
   $('prize').classList.toggle('hidden', !!g);
   if (g) {
     $('gi-name').textContent = g.name;
-    $('gi-count').textContent = g.members === 1 ? '1 Mitglied' : `${g.members} Mitglieder`;
+    const since = g.created_at ? new Date(g.created_at).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich' }) : '';
+    $('gi-count').textContent = (g.members === 1 ? '1 Mitglied' : `${g.members} Mitglieder`)
+      + (since ? ` · Tomaten seit Gründung am ${since}` : '');
     $('gi-code').textContent = g.code;
   }
 }
